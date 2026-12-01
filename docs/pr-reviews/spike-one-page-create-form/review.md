@@ -325,7 +325,7 @@ Accept the link only when the site is YouTube or the YouTube short domain.
 ### V19 — A failed profile read can wipe saved contact settings
 
 **Severity:** Medium. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 Saving a profile first reads the current row. If that read fails, the error is ignored. Missing fields are then filled with empty values or “show by default,” and the save writes those over the real row. A missing profile (a new account) looks the same as a failed read.
 
@@ -333,16 +333,20 @@ If we leave it, a blip while loading the profile can clear a saved phone, contac
 
 If the read fails for a reason other than “no profile yet,” stop and show an error. Do not save.
 
+**Fix:** Profile save treats “no row yet” as create-on-first-save. Any other failure loading the current row returns an error and does not write. Saved contact fields and show/hide defaults are not overwritten by empty fallbacks.
+
 ### V20 — The loading shell is too short, so the page jumps
 
 **Severity:** Low. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 The note on the loading shell says it should be tall enough that the scrollbar does not appear and disappear. The create and edit shell no longer sets that minimum height. The dashboard shell still does.
 
 If we leave it, opening New application or Edit can shift the page when the real form arrives.
 
 Restore the tall shell, or change the note if the short shell is the choice.
+
+**Fix:** The create/edit loading shell again uses the same minimum height as the other admin shells, so the scrollbar stays stable when the form arrives.
 
 ---
 

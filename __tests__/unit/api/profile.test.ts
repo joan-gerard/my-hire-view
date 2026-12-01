@@ -309,6 +309,19 @@ describe("PUT /api/profile", () => {
     });
   });
 
+  it("returns 500 when the existing-profile read fails for a reason other than missing row", async () => {
+    const client = makeSupabaseClient([dbError("db down", "57014")]);
+    mockCreateClient.mockResolvedValue(client);
+
+    const response = await PUT(
+      makePutRequest({ first_name: "Jane", last_name: "Doe" }),
+    );
+    expect(response.status).toBe(500);
+    await expect(response.json()).resolves.toEqual({ error: "db down" });
+    // Must not upsert with empty defaults over a real row we failed to load.
+    expect(client.from).toHaveBeenCalledTimes(1);
+  });
+
   it("creates profile from Auth metadata on picture-only first save (C3-026)", async () => {
     const ownedUrl =
       "https://abc.supabase.co/storage/v1/object/public/profile-pictures/user-123/avatar.jpg";

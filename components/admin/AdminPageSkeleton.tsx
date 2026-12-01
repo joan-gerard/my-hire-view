@@ -131,7 +131,7 @@ export default function AdminPageSkeleton({ variant }: AdminPageSkeletonProps) {
   // create + edit (one-page application form)
   return (
     <div
-      className="mx-auto w-full max-w-2xl"
+      className={`${ADMIN_MAIN_MIN_CLASS} mx-auto w-full max-w-2xl`}
       role="status"
       aria-busy="true"
       aria-live="polite"

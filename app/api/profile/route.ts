@@ -113,11 +113,21 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    const { data: existing } = await supabase
+    const { data: existing, error: existingError } = await supabase
       .from("profiles")
       .select("*")
       .eq("user_id", user.id)
       .single();
+
+    // No row (PGRST116) is fine — first save creates. Any other read failure
+    // must not fall through as “empty profile” or upsert would wipe defaults.
+    if (existingError && existingError.code !== "PGRST116") {
+      console.error("PUT /api/profile existing:", existingError);
+      return NextResponse.json(
+        { error: existingError.message },
+        { status: 500 },
+      );
+    }
 
     const newPictureUrl =
       body.profile_picture_url !== undefined

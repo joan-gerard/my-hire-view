@@ -464,6 +464,7 @@ Upsert profile fields (row usually already exists from signup). Requires non-emp
 
 - Auth required; upsert keyed by `user_id` (create-on-first-save).
 - Rate limited; Zod validation; ownership check on picture URLs (origin must match `NEXT_PUBLIC_SUPABASE_URL`; path-only lookalikes on other hosts → **400**).
+- Loads the current row before merge. **No row** (`PGRST116`) allows create-on-first-save; any other read error → **500** (does not treat a failed read as an empty profile).
 - Omitted `first_name` / `last_name` / `public_id` are seeded from Auth `user_metadata` when the profiles value is missing or blank (picture-only create/repair); body and metadata-seeded names are capped at **100** characters (legacy over-long stored names are left as-is).
 - Deletes previous Storage object after successful write when the URL changes; picture-changing PUTs are serialized per user on this instance (best-effort); re-reads live URL before cleanup (failed re-read → `warnings`, no false “still clear”); when still current, also purges other folder objects keeping that path (F9); non-picture saves do not purge; surfaces partial failures as `warnings`. Concurrent picture updates may return **429**.
 - No applications fan-out for picture URLs (live profile read on view).
