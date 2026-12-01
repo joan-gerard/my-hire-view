@@ -58,13 +58,15 @@ A draft can be published from its card only when every publish requirement is pr
 ### V03 — Saving a live page re-checks the full publish set
 
 **Severity:** Medium. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Invalid for now (by design).
 
-Any save of a page that is already live runs the full publish checklist. That includes a save that only changes something like the picture switch. Pages that went live before these checks existed can fail the new contact or name rules.
+**What this is about:** Once a page is live (recruiters can open the share link), every later save still runs the full “ready to publish” checklist. That checklist is company, role, share link, names, résumé, YouTube intro, and a visible contact method.
 
-If we leave it, a small edit on an older live page is rejected until every publish field is filled. Newer complete pages are unaffected.
+**Example:** You open a live page and only turn the picture switch on or off. Save still checks names, résumé, video, and contact. If any of those is missing on the saved page, Save fails — even though you did not touch them.
 
-Run this check when the save is what makes the page live, or when the save changes a field the checklist cares about. If we want every live save to stay strict, say that in the product note and leave the code.
+**Who it hits:** Pages published before these rules existed. An older live page might have no contact method, or be missing something else the new checklist requires. A complete page published under the current rules is fine. Anyone who tries to strip a required field from a live page is also blocked.
+
+**Product decision:** Keep it strict. Every live save must stay publish-ready. That matches the incomplete-draft product note (a live page cannot be blanked out). No code change.
 
 ---
 
