@@ -113,7 +113,9 @@ Use this after applying migrations **`021_application_status_and_archived_at.sql
 - [ ] Open edit for that **tailored** app
 - [ ] Form shows **Tailored CV** and filename / View as expected
 - [ ] Switch to **Primary CV** → confirm modal: tailored file will be deleted; click **I Understand**
-- [ ] Pick a primary → Save
+- [ ] Pick a primary → Save stays enabled
+- [ ] Switch back to **Upload one for this role** without choosing a new PDF → saved tailored file returns; Save disabled again (**No changes to save.**) when nothing else changed
+- [ ] Switch to library again, pick a primary → Save
 - [ ] Application: `cv_type = primary`, `primary_cv_id` set
 - [ ] Previous tailored R2 object is gone (optional: HeadObject / R2 UI); primary still exists
 

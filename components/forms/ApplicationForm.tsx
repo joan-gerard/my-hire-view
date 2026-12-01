@@ -970,18 +970,21 @@ export default function ApplicationForm({
   const hasCompany = Boolean(formData.company.trim());
   const hasRole = Boolean(formData.role.trim());
   const hasSlug = Boolean(formData.slug.trim());
+  /** Saved per-role PDF URL from load — leftover library URLs must not count. */
+  const savedTailoredUrlOnLoad =
+    isEdit && initialData?.cv_type === "tailored"
+      ? (initialData.cv_url ?? "").trim()
+      : "";
+  const formCvUrl = formData.cv_url?.trim() ?? "";
+  const hasRestoredSavedTailored =
+    Boolean(savedTailoredUrlOnLoad) && formCvUrl === savedTailoredUrlOnLoad;
   const hasCv =
     cvMode === "primary"
       ? Boolean(
           selectedPrimaryId &&
             primaryCvs.some((m) => m.id === selectedPrimaryId),
         )
-      : Boolean(
-          cvPendingFile ||
-            (formData.cv_url &&
-              formData.cv_url.trim() &&
-              initialData?.cv_type === "tailored"),
-        );
+      : Boolean(cvPendingFile || hasRestoredSavedTailored);
   /** Saved file is gone from storage. Choosing a replacement is not done yet. */
   const savedCvFileMissing = isEdit && initialData?.cvUrlExists === false;
   const stillUsingMissingSavedCv =
@@ -1495,11 +1498,9 @@ export default function ApplicationForm({
         if (cvMode === "primary") {
           if (!selectedPrimaryId) newErrors.cv_url = "Select a library résumé";
         } else {
-          const hasTailoredCv =
-            cvPendingFile ||
-            (initialData?.cv_type === "tailored" &&
-              formData.cv_url &&
-              formData.cv_url.trim());
+          const hasTailoredCv = Boolean(
+            cvPendingFile || hasRestoredSavedTailored,
+          );
           if (!hasTailoredCv) {
             newErrors.cv_url = "Upload a résumé for this application";
           }
@@ -2174,32 +2175,35 @@ export default function ApplicationForm({
           cvModeUserChosenRef.current = true;
           setCvMode("tailored");
           clearPendingCvSelection();
-          // Keep primary selection + CV fields when leaving primary so a failed
-          // tailored digest can restore mode/selection and Save stays usable.
+          // Edit of a saved per-role PDF: restore that file (including after a
+          // library detour) so Save is not dirty / blocked with a leftover
+          // library URL.
+          if (isEdit && initialData?.cv_type === "tailored") {
+            setSelectedPrimaryId(null);
+            setFormData((prev) => ({
+              ...prev,
+              cv_url: initialData.cv_url ?? "",
+              cv_filename: initialData.cv_filename ?? null,
+              primary_cv_id: null,
+              cv_type: "tailored",
+            }));
+            setErrors((prev) => ({ ...prev, cv_url: undefined }));
+            return;
+          }
+          // Create / library-origin edit: keep primary fields while only the
+          // radio flipped so a failed tailored digest can restore the library
+          // selection. hasUsableCv ignores leftover library URLs in tailored.
           if (cvMode === "primary") {
             return;
           }
-          // Already in tailored (or switching back): restore saved tailored URL
-          // on edit, otherwise clear until a new file is chosen.
-          if (initialData?.cv_type === "tailored" && isEdit) {
-            setSelectedPrimaryId(null);
-            setFormData((prev) => ({
-              ...prev,
-              cv_url: initialData.cv_url ?? prev.cv_url,
-              cv_filename: initialData.cv_filename ?? prev.cv_filename,
-              primary_cv_id: null,
-              cv_type: "tailored",
-            }));
-          } else {
-            setSelectedPrimaryId(null);
-            setFormData((prev) => ({
-              ...prev,
-              cv_url: "",
-              cv_filename: null,
-              primary_cv_id: null,
-              cv_type: "tailored",
-            }));
-          }
+          setSelectedPrimaryId(null);
+          setFormData((prev) => ({
+            ...prev,
+            cv_url: "",
+            cv_filename: null,
+            primary_cv_id: null,
+            cv_type: "tailored",
+          }));
         }}
         onSwitchToPrimary={() => {
           requestPrimarySelection(null);

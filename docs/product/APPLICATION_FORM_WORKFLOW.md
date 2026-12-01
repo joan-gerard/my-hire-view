@@ -162,7 +162,7 @@ On create, the source choices stay locked for a moment while the library loads, 
 - **Show preview** opens the recruiter page in a dialog: header, CV (including a tailored file you have chosen but not uploaded yet), and video. **Watch Video Pitch** plays here. Closing the dialog, Escape, or the backdrop returns you to the form. This does not count a view and does not leave the form. If the video is open, Escape closes the video first.
 - **Save & Preview** on create, or **Save Application** on edit.
 
-On create and draft edit, Save stays disabled until company, role, and an available slug are in place. **Upload one for this role** without a PDF yet is allowed on draft saves (a leftover library URL is not sent as tailored). On a live (active) edit, Save also needs names, a usable CV, and a YouTube URL. The button explains which one is missing. On the last step, Continue is not shown.
+On create and draft edit, Save stays disabled until company, role, and an available slug are in place. **Upload one for this role** without a PDF yet is allowed on draft saves (a leftover library URL is not sent as tailored). On a live (active) edit, Save also needs names, a usable CV, and a YouTube URL. The button explains which one is missing. Editing a saved per-role PDF, switching to a library résumé, then back to **Upload one for this role** restores that saved file and clears dirty state when nothing else changed. On the last step, Continue is not shown.
 
 **The check**
 
