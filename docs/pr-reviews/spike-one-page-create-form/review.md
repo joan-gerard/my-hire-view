@@ -462,7 +462,7 @@ Show a call link only when a digit remains. Otherwise show the text as plain tex
 ### V28 — Guides and checklists disagree with the live form
 
 **Severity:** Low. **Effort:** Medium.
-**Status:** In Progress.
+**Status:** Done.
 
 Seventeen comments point at the same kind of problem: a written source describes an older form, or two parts of one doc disagree. None of these change what the app does today. They do send a tester or a later reader down the wrong path.
 
@@ -484,6 +484,8 @@ Bring each line in line with the live form. The mismatches:
 | Before-launch plan | The paragraph says two groups are shipped. The open-count table still includes them | One of those stories should win, and the count should follow |
 | Profile test script | Picture control is Show / Hide. The button is Save picture | The control is Visible / Hidden. The button is Save profile |
 | Database note on the email column | The email is described as depending on a toggle that was removed | It is an editable email, filled from the sign-in address when empty |
+
+**Fix:** Each mismatch above was brought in line with the live form: create/edit and résumé-library manual scripts, form-history and workflow notes, architecture routes and snapshot decision, field-trim scoreboard/resolved questions, API create + profile PUT wording, before-launch open counts (F40/F41 shipped), profile picture labels, and the `profiles.contact_email` column comment in migration 032.
 
 ---
 

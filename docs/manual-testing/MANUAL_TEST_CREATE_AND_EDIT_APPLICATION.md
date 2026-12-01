@@ -86,7 +86,7 @@ Behavior reference: [APPLICATION_FORM_WORKFLOW.md](../product/APPLICATION_FORM_W
 - [ ] **YouTube** tip is grey until a usable (embeddable) URL is confirmed, then green; empty YouTube does **not** block draft Save; invalid URL still blocks Save if entered; a temporary check failure shows **Try again** and does not hard-block draft Save the way a private video does
 - [ ] Pasting a valid public/unlisted URL shows a playable full-width preview (thumbnail → play) + title; private / embedding-disabled shows an error; a one-line note says unlisted videos work
 - [ ] With a prior application that has a YouTube URL, **Reuse a video from an earlier application** fills the field (options come from recent apps with a video — not the full dashboard list)
-- [ ] Draft save with only company + role (+ auto link) opens that draft’s edit page; owner preview of a draft without résumé still shows a placeholder; Publish without the full set fails with a clear required list
+- [ ] Draft save with only company + role (+ auto link) opens that draft’s edit page; owner preview of a draft without résumé still shows a placeholder; Publish stays disabled and the footer shows **To publish, add…** for the missing pieces (no error list on click)
 
 ---
 

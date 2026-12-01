@@ -56,7 +56,7 @@ The switch was an **evaluation tool**, not a candidate-facing setting: a compact
 2. **About you** — candidate fields + profile picture
 3. **CV** — primary/tailored CV
 4. **Video** — YouTube intro URL
-5. **Review & save** — edit only: summary + preview + save. Create saves from the bottom of the one-page form. Publish-from-create is still `F41-127`.
+5. **Review & save** — edit only: summary + preview + save. Create saves from the bottom of the one-page form. Publish-from-create is shipped (`F41`): create/draft show **Publish** (and **Preview** when the full set is ready); footer Publish goes to the share page.
 
 Draft persistence (F15), preview/publish path (F16), share URL preview (F19-046), and primary-CV library behavior stay on that one path.
 

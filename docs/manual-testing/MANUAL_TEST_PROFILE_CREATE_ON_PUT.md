@@ -34,7 +34,7 @@ Requires `SUPABASE_SERVICE_ROLE_KEY` in the server env (signup profile insert).
 - [ ] On Profile, choose JPEG/PNG/WebP, preview, **Save profile**
 - [ ] Return to New Application: the thumbnail shows with a right-aligned show switch under it; the switch starts on
 - [ ] Save the application with the picture shown; public view shows the avatar
-- [ ] Remove the picture on Profile; New and Edit link back to Profile and do not offer Show / Hide
+- [ ] Remove the picture on Profile; New and Edit link back to Profile and do not offer Visible / Hidden
 
 ---
 
@@ -43,7 +43,7 @@ Requires `SUPABASE_SERVICE_ROLE_KEY` in the server env (signup profile insert).
 - [ ] Open `/admin/edit/[id]` for an existing application
 - [ ] Name, location, and links match the profile, not an older custom value stored on the application
 - [ ] A location, portfolio, or LinkedIn the saved application left empty starts Hidden
-- [ ] Picture Show / Hide (Yes / No) follows the live profile picture. There is no upload on this page
+- [ ] Picture **Visible** / **Hidden** follows the live profile picture. There is no upload on this page
 
 ---
 
@@ -51,7 +51,7 @@ Requires `SUPABASE_SERVICE_ROLE_KEY` in the server env (signup profile insert).
 
 - [ ] Invalid file type or >5MB on Profile → error, no save
 - [ ] Leave Profile without saving → no profile change
-- [ ] (Optional) Temporarily break service role and sign up: Auth user exists; after fixing env and confirming email / hitting callback, profiles row appears. Or delete the profiles row while keeping Auth metadata, then Save picture from `/admin/profile` — PUT should create the row from metadata (C3-026).
+- [ ] (Optional) Temporarily break service role and sign up: Auth user exists; after fixing env and confirming email / hitting callback, profiles row appears. Or delete the profiles row while keeping Auth metadata, then **Save profile** from `/admin/profile` — PUT should create the row from metadata (C3-026).
 
 ---
 

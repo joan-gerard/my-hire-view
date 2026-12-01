@@ -2,7 +2,7 @@
 
 **Date:** 3 November 2026  
 **Status:** Decided and implemented, 3 November 2026. The lean trim is the live create and edit form.  
-**Scope:** Controls on create and edit. Role, pitch, and page actions stayed. About you and the résumé download name were trimmed.  
+**Scope:** Controls on create and edit. Role, pitch, and page actions stayed. About you was trimmed to profile-owned identity. The résumé **Original name** switch stayed on the download-name row.  
 **Related:** [APPLICATION_FORM_WORKFLOW.md](APPLICATION_FORM_WORKFLOW.md), [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) (profile snapshot on the application row).
 
 ## How to read this
@@ -40,7 +40,7 @@ Each item is one thing the candidate can see or change: a field, a choice, a tog
 | Control                           | What it does                                 | Call         | Feedback                                                                                                                                                 |
 | --------------------------------- | -------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Profile picture — Visible/Hidden** | Whether this page shows the profile photo. | **Keep**     | Same VisibilityToggle as contact fields: **Visible** / **Hidden** label + switch under the preview; off dims the photo (neutral grey, not warning pink). |
-| **Add / Manage picture**          | Opens the profile picture modal from create. | **Simplify** | Done: if no picture, link to Profile; if there is a picture, only Show / Hide here.                                                                     |
+| **Add / Manage picture**          | Opens the profile picture modal from create. | **Simplify** | Done: if no picture, link to Profile; if there is a picture, only Visible / Hidden here.                                                                |
 | **First name** (value)            | Read-only from profile; required to publish. | **Keep**     | Edit on Profile. Always shown when present.                                                                                                              |
 | **First name — Show / Hidden**    | Can omit first name from `/view`.            | **Remove**   | A candidate page with no first name is odd and easy to set by accident. If the value exists, show it.                                                    |
 | **Last name** (value)             | Read-only from profile; required to publish. | **Keep**     | Same as first name.                                                                                                                                      |
@@ -108,31 +108,33 @@ Each item is one thing the candidate can see or change: a field, a choice, a tog
 
 Rough count of what the candidate currently manages on create:
 
-| Area        | Today                                                        | Lean trim                                                                              |
+| Area        | Today                                                        | Lean trim (shipped)                                                                    |
 | ----------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| Role fields | Company, Role, order, ending, reset, then the read-only link | Same; order and ending stay visible                                                    |
-| About you   | Picture show/hide + manage, 5 values, 5 Show/Hidden          | Picture show/hide; names always on; 3 show toggles; LinkedIn/Portfolio URLs off create |
-| Résumé      | Library pick, tailored, manage library, download-name toggle | Drop or park download-name toggle                                                      |
+| Role fields | Company, Role, order, ending, reset, then the read-only link | Same; order and ending stay behind Customize link                                      |
+| About you   | Picture show/hide + manage, 5 values, 5 Show/Hidden          | Picture Visible/Hidden; names always on; email/phone/location/LinkedIn/Portfolio toggles; values edited on Profile |
+| Résumé      | Library pick, tailored, manage library, download-name toggle | Keep library + tailored + **Original name** switch on the download-name row            |
 | Pitch       | YouTube URL                                                  | Keep                                                                                   |
 | Actions     | Cancel, Save, blocked reason                                 | Keep                                                                                   |
 
-Largest wins: **remove name Show/Hidden**, **stop re-entering LinkedIn (and likely Portfolio) on create**, **park the CV download-name toggle**.
+Largest wins that shipped: **remove name Show/Hidden**, **stop re-entering LinkedIn / Portfolio / location text on create**, **keep the Original name switch**.
 
 ---
 
-## Open questions
+## Resolved questions (was “Open questions”)
 
-1. **Names — decided lean:** Do **not** customise first/last name on applications. Signup collects them; Profile is the only place to change them. The application still stores a snapshot at save (so `/view` does not join live profile), but the form does not offer a per-role override. Rare cases (legal vs preferred name per employer) are not enough to keep editors on every create.
-2. **Should location text stay overridable per role?** Closed for now: profile-owned dense field on create/edit; no per-role override. Revisit only if people need a different city per role.
-3. **Is “hide last name only” a real requirement?** If yes, it belongs in Profile or a rare privacy setting, not toggles on every application.
-4. **Edit page:** Apply the same name rule so create and edit do not teach two models.
-5. **Empty LinkedIn, portfolio, or location:** Dense fields on create/edit; saving the application writes them to the profile. The **Visible** / **Hidden** switch appears once the field is non-empty.
+1. **Names — decided lean:** Do **not** customise first/last name on applications. Signup collects them; Profile is the only place to change them. The application still stores a snapshot at save (so `/view` does not join live profile), but the form does not offer a per-role override.
+2. **Location per role?** Closed: profile-owned on create/edit; no per-role override. Revisit only if people need a different city per role.
+3. **Hide last name only?** Not on every application. If needed later, it belongs in Profile or a rare privacy setting.
+4. **Edit page:** Same name rule as create — profile-owned, always shown when present.
+5. **Empty LinkedIn, portfolio, or location:** Dense read-only fields on create/edit; empty values link to Profile. Saving the application stores a **snapshot** of shown values on the application row — it does **not** write back to the profile. The **Visible** / **Hidden** switch appears once the field is non-empty.
 
 ---
 
-## Suggested decision order
+## Suggested decision order (historical)
 
-1. Agree on identity: names always shown; LinkedIn (and Portfolio?) profile-owned.
-2. Agree on résumé: keep library + tailored; park download filename.
+This order was used to lock the trim; the calls above are final.
+
+1. Agree on identity: names always shown; LinkedIn and Portfolio profile-owned.
+2. Agree on résumé: keep library + tailored; **keep** the Original name switch.
 3. Leave Role + Pitch as they are.
-4. Update [APPLICATION_FORM_WORKFLOW.md](APPLICATION_FORM_WORKFLOW.md) and the create UI in one pass once calls are marked Keep / Simplify / Remove above.
+4. Update [APPLICATION_FORM_WORKFLOW.md](APPLICATION_FORM_WORKFLOW.md) and the create UI once calls are Keep / Simplify / Remove.
