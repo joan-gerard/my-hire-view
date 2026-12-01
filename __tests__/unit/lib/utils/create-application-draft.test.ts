@@ -386,6 +386,63 @@ describe("isCreateApplicationDraftBlank", () => {
     ).toBe(false);
   });
 
+  it("treats Profile Hidden-with-value as blank when includeBaseline matches", () => {
+    const hiddenWithValue = {
+      company: "",
+      role: "",
+      slug: "",
+      video_url: "",
+      first_name: "Ada",
+      last_name: "Lovelace",
+      email: "ada@example.com",
+      phone: "+1 555 0100",
+      location: "London",
+      portfolio_url: "https://example.com",
+      linkedin_url: "https://linkedin.com/in/ada",
+      include: {
+        first_name: true,
+        last_name: true,
+        email: false,
+        phone: false,
+        location: false,
+        portfolio_url: false,
+        linkedin_url: false,
+      },
+      slugSegmentOrder: "company_role" as const,
+      slugManuallyEdited: false,
+      showProfilePicture: true,
+      showProfilePictureUserChosen: false,
+      cvMode: "primary" as const,
+      cvModeUserChosen: false,
+      selectedPrimaryId: null,
+      use_original_cv_filename: false,
+    };
+    const profileBaseline = {
+      first_name: true,
+      last_name: true,
+      email: false,
+      phone: false,
+      location: false,
+      portfolio_url: false,
+      linkedin_url: false,
+    };
+
+    // Value-presence default would treat Hidden email/phone as progress.
+    expect(isCreateApplicationDraftBlank(hiddenWithValue)).toBe(false);
+    expect(
+      isCreateApplicationDraftBlank(hiddenWithValue, profileBaseline),
+    ).toBe(true);
+    expect(
+      isCreateApplicationDraftBlank(
+        {
+          ...hiddenWithValue,
+          include: { ...hiddenWithValue.include, email: true },
+        },
+        profileBaseline,
+      ),
+    ).toBe(false);
+  });
+
   it("keeps drafts with explicit CV choice", () => {
     expect(
       isCreateApplicationDraftBlank({
@@ -603,6 +660,8 @@ describe("load/save/clearCreateApplicationDraft", () => {
       include: {
         first_name: true,
         last_name: true,
+        email: false,
+        phone: false,
         location: true,
         portfolio_url: false,
         linkedin_url: false,
@@ -615,5 +674,76 @@ describe("load/save/clearCreateApplicationDraft", () => {
     });
     expect(loadCreateApplicationDraft(key!, storage)).toBeNull();
     expect(storage.getItem(key!)).toBeNull();
+  });
+
+  it("does not persist or restore Hidden-with-value when includeBaseline matches", () => {
+    const key = createApplicationDraftStorageKey("user-4");
+    expect(key).not.toBeNull();
+    const storage = memoryStorage();
+    const profileBaseline = {
+      first_name: true,
+      last_name: true,
+      email: false,
+      phone: false,
+      location: true,
+      portfolio_url: false,
+      linkedin_url: false,
+    };
+    const untouchedHiddenEmail = {
+      company: "",
+      role: "",
+      slug: "",
+      video_url: "",
+      first_name: "Ada",
+      last_name: "Lovelace",
+      email: "ada@example.com",
+      phone: "",
+      location: "London",
+      portfolio_url: "",
+      linkedin_url: "",
+      include: {
+        first_name: true,
+        last_name: true,
+        email: false,
+        phone: false,
+        location: true,
+        portfolio_url: false,
+        linkedin_url: false,
+      },
+      slugSegmentOrder: "company_role" as const,
+      slugManuallyEdited: false,
+      showProfilePicture: true,
+      showProfilePictureUserChosen: false,
+      cvMode: "primary" as const,
+      cvModeUserChosen: false,
+      selectedPrimaryId: null,
+      use_original_cv_filename: false,
+    };
+
+    saveCreateApplicationDraft(
+      key!,
+      untouchedHiddenEmail,
+      storage,
+      profileBaseline,
+    );
+    expect(storage.getItem(key!)).toBeNull();
+
+    const storageWithStale = memoryStorage({
+      [key!]: JSON.stringify(
+        sampleDraft({
+          ...untouchedHiddenEmail,
+          savedAt: new Date().toISOString(),
+        }),
+      ),
+    });
+    expect(
+      loadCreateApplicationDraft(
+        key!,
+        storageWithStale,
+        Date.now(),
+        profileBaseline,
+      ),
+    ).toBeNull();
+    expect(storageWithStale.getItem(key!)).toBeNull();
   });
 });

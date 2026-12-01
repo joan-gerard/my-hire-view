@@ -32,6 +32,7 @@ import {
   loadCreateApplicationDraft,
   saveCreateApplicationDraft,
   type CreateApplicationDraft,
+  type CreateApplicationDraftInclude,
 } from "@/lib/utils/create-application-draft";
 import {
   applicationFormDirtySnapshot,
@@ -177,6 +178,26 @@ function defaultInclude(
   };
 }
 
+/**
+ * Starting About-you show/hide for create blank/draft checks (Profile
+ * defaults + form seed). Without this, Hidden-with-value looks like progress.
+ */
+function createIncludeBaseline(
+  initialData?: ApplicationFormInitialData,
+  initialInclude?: Partial<Record<CandidateFieldKey, boolean>>,
+): CreateApplicationDraftInclude {
+  const fallback = defaultInclude(initialData);
+  return {
+    first_name: true,
+    last_name: true,
+    email: initialInclude?.email ?? fallback.email,
+    phone: initialInclude?.phone ?? fallback.phone,
+    location: initialInclude?.location ?? fallback.location,
+    portfolio_url: initialInclude?.portfolio_url ?? fallback.portfolio_url,
+    linkedin_url: initialInclude?.linkedin_url ?? fallback.linkedin_url,
+  };
+}
+
 /** initialData can include application row fields used to seed form state. */
 export type ApplicationFormInitialData = Partial<ApplicationFormData> & {
   /** Saved application status — active edits keep the full publish-ready gate. */
@@ -273,13 +294,33 @@ export default function ApplicationForm({
     "idle",
   );
 
+  /**
+   * Freeze create blank-check baseline for this mount (Profile show/hide +
+   * seed). Used by load/save and leave progress so Hidden-with-value is quiet.
+   */
+  const includeBaselineRef = useRef<CreateApplicationDraftInclude | null>(
+    null,
+  );
+  if (includeBaselineRef.current === null) {
+    includeBaselineRef.current = createIncludeBaseline(
+      initialData,
+      initialInclude,
+    );
+  }
+  const includeBaseline = includeBaselineRef.current;
+
   /** Load once per mount; ignore later key changes while the form is open. */
   const restoredDraftRef = useRef<CreateApplicationDraft | null | undefined>(
     undefined,
   );
   if (restoredDraftRef.current === undefined) {
     restoredDraftRef.current = persistDraftKey
-      ? loadCreateApplicationDraft(persistDraftKey)
+      ? loadCreateApplicationDraft(
+          persistDraftKey,
+          undefined,
+          undefined,
+          includeBaseline,
+        )
       : null;
   }
   const restoredDraft = restoredDraftRef.current;
@@ -302,7 +343,10 @@ export default function ApplicationForm({
   const editBaselineRef = useRef<string | null>(null);
   /** True when mount restored a non-blank draft (cleared once the form is blank again). */
   const hadRestoredDraftRef = useRef(
-    Boolean(restoredDraft && !isCreateApplicationDraftBlank(restoredDraft)),
+    Boolean(
+      restoredDraft &&
+        !isCreateApplicationDraftBlank(restoredDraft, includeBaseline),
+    ),
   );
   const leaveBaselineRef = useRef<string | null>(null);
   /** Flush localStorage clear after a restored draft is emptied (before paint). */
@@ -750,28 +794,33 @@ export default function ApplicationForm({
     if (!persistDraftKey || skipDraftSaveRef.current) return;
     const timer = window.setTimeout(() => {
       if (skipDraftSaveRef.current) return;
-      saveCreateApplicationDraft(persistDraftKey, {
-        company: formData.company,
-        role: formData.role,
-        slug: formData.slug,
-        video_url: formData.video_url,
-        first_name: formData.first_name ?? "",
-        last_name: formData.last_name ?? "",
-        email: formData.email ?? "",
-        phone: formData.phone ?? "",
-        location: formData.location ?? "",
-        portfolio_url: formData.portfolio_url ?? "",
-        linkedin_url: formData.linkedin_url ?? "",
-        include,
-        slugSegmentOrder,
-        slugManuallyEdited,
-        showProfilePicture,
-        showProfilePictureUserChosen: showProfilePictureUserChosenRef.current,
-        cvMode,
-        cvModeUserChosen: cvModeUserChosenRef.current,
-        selectedPrimaryId,
-        use_original_cv_filename: formData.use_original_cv_filename ?? false,
-      });
+      saveCreateApplicationDraft(
+        persistDraftKey,
+        {
+          company: formData.company,
+          role: formData.role,
+          slug: formData.slug,
+          video_url: formData.video_url,
+          first_name: formData.first_name ?? "",
+          last_name: formData.last_name ?? "",
+          email: formData.email ?? "",
+          phone: formData.phone ?? "",
+          location: formData.location ?? "",
+          portfolio_url: formData.portfolio_url ?? "",
+          linkedin_url: formData.linkedin_url ?? "",
+          include,
+          slugSegmentOrder,
+          slugManuallyEdited,
+          showProfilePicture,
+          showProfilePictureUserChosen: showProfilePictureUserChosenRef.current,
+          cvMode,
+          cvModeUserChosen: cvModeUserChosenRef.current,
+          selectedPrimaryId,
+          use_original_cv_filename: formData.use_original_cv_filename ?? false,
+        },
+        undefined,
+        includeBaseline,
+      );
     }, 400);
     return () => window.clearTimeout(timer);
   }, [
@@ -789,6 +838,7 @@ export default function ApplicationForm({
     formData.linkedin_url,
     formData.use_original_cv_filename,
     include,
+    includeBaseline,
     slugSegmentOrder,
     slugManuallyEdited,
     showProfilePicture,
@@ -853,7 +903,7 @@ export default function ApplicationForm({
   }
   if (
     hadRestoredDraftRef.current &&
-    isCreateApplicationDraftBlank(draftSnapshot) &&
+    isCreateApplicationDraftBlank(draftSnapshot, includeBaseline) &&
     !cvPendingFile
   ) {
     // User cleared the restored draft back to empty — stop treating it as
@@ -875,7 +925,7 @@ export default function ApplicationForm({
     Boolean(persistDraftKey) &&
     (Boolean(cvPendingFile) ||
       (hadRestoredDraftRef.current &&
-        !isCreateApplicationDraftBlank(draftSnapshot)) ||
+        !isCreateApplicationDraftBlank(draftSnapshot, includeBaseline)) ||
       (leaveBaselineRef.current != null &&
         hasLeaveRelevantDraftChanges(
           leaveBaselineRef.current,

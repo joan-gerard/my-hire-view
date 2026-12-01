@@ -121,13 +121,23 @@ When the field is omitted, copy it only if the profile default says to show it.
 ### V06 — An untouched new application can look like unfinished work
 
 **Severity:** Medium. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 The browser draft treats “this switch differs from the default” as progress. For email and phone, that default is “on if the box has text.” The form’s real default comes from Profile (“show email / phone on new applications”), which can be off while the box still has text.
 
 If we leave it, a person who turned those defaults off gets a restore prompt and a “leave this page?” prompt on a form they have not touched.
 
 Judge those two switches against the defaults the form was given, or ignore them when deciding the form is still blank.
+
+**Clarification:** This is about the **browser draft** on New application (localStorage), not the server draft. Create starts with Visible / Hidden from Profile. The blank check does not use those Profile defaults. For email and phone it pretends the natural state is “Visible whenever the box has text.”
+
+**Example:** On Profile, email is filled and “show email on new applications” is Hidden. Open New application: the email box has text, the switch is Hidden, and you type nothing. The blank check sees “box has text but switch is off,” treats that as a change, and can arm leave confirm or restore the draft as if you started something.
+
+**Who it hits:** People who turned email and/or phone defaults off while still keeping a value on Profile. Someone who left those defaults on is fine.
+
+**Suggested fix (unchanged):** When deciding the form is still blank, compare email/phone switches to the form’s starting `initialInclude` (Profile defaults), or ignore those two include deltas in the blank check.
+
+**Fix:** Blank, save, and load for the create browser draft now compare About-you switches to the form’s starting show/hide (Profile defaults), not “on if the box has text.” An untouched Hidden-with-value create form stays blank: nothing is written, nothing is restored, and leave confirm stays quiet. Flipping a switch away from that starting state still counts as progress.
 
 ### V07 — The profile nudge never appears once a profile exists
 

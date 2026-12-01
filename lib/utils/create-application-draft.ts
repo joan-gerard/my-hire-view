@@ -168,8 +168,15 @@ function defaultIncludeFromValues(
   };
 }
 
-function includeMatchesDefault(draft: CreateApplicationDraftInput): boolean {
-  const expected = defaultIncludeFromValues(draft);
+function includeMatchesDefault(
+  draft: CreateApplicationDraftInput,
+  /**
+   * Starting show/hide from the create form (Profile defaults). When set, an
+   * untouched form that already differs from “on if the box has text” stays blank.
+   */
+  includeBaseline?: CreateApplicationDraftInclude,
+): boolean {
+  const expected = includeBaseline ?? defaultIncludeFromValues(draft);
   return (
     Object.keys(expected) as CreateApplicationDraftFieldKey[]
   ).every((key) => draft.include[key] === expected[key]);
@@ -302,9 +309,13 @@ export function parseCreateApplicationDraft(
  * prefilled name/location/links alone are not progress. User-changed
  * include / picture / CV / role fields still count (aligned with leave
  * confirm).
+ *
+ * Pass `includeBaseline` from the create form’s starting show/hide (Profile
+ * defaults) so Hidden-with-value does not count as progress on an untouched page.
  */
 export function isCreateApplicationDraftBlank(
   draft: CreateApplicationDraftInput,
+  includeBaseline?: CreateApplicationDraftInclude,
 ): boolean {
   const noCoreProgress =
     !draft.company.trim() &&
@@ -317,7 +328,7 @@ export function isCreateApplicationDraftBlank(
     draft.use_original_cv_filename === false;
 
   // Names/links values are ignored; only show/hide include deltas count.
-  const noAboutYouProgress = includeMatchesDefault(draft);
+  const noAboutYouProgress = includeMatchesDefault(draft, includeBaseline);
 
   return noCoreProgress && noAboutYouProgress;
 }
@@ -326,6 +337,7 @@ export function loadCreateApplicationDraft(
   storageKey: string,
   storage: Pick<Storage, "getItem" | "removeItem"> | null = getBrowserLocalStorage(),
   nowMs: number = Date.now(),
+  includeBaseline?: CreateApplicationDraftInclude,
 ): CreateApplicationDraft | null {
   if (!storage) return null;
   try {
@@ -338,7 +350,7 @@ export function loadCreateApplicationDraft(
       return null;
     }
     // Drop profile-only / empty leftovers so leave confirm does not arm on open.
-    if (isCreateApplicationDraftBlank(draft)) {
+    if (isCreateApplicationDraftBlank(draft, includeBaseline)) {
       storage.removeItem(storageKey);
       return null;
     }
@@ -357,10 +369,11 @@ export function saveCreateApplicationDraft(
   storageKey: string,
   draft: CreateApplicationDraftInput,
   storage: Pick<Storage, "setItem" | "removeItem"> | null = getBrowserLocalStorage(),
+  includeBaseline?: CreateApplicationDraftInclude,
 ): void {
   if (!storage) return;
   try {
-    if (isCreateApplicationDraftBlank(draft)) {
+    if (isCreateApplicationDraftBlank(draft, includeBaseline)) {
       storage.removeItem(storageKey);
       return;
     }
