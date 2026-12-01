@@ -341,6 +341,48 @@ describe("getApplicationPublishBlockers", () => {
     ).toEqual(["Contact method"]);
   });
 
+  it("blocks company, role, and application link when those are blank", () => {
+    expect(
+      getApplicationPublishBlockers({
+        ...complete,
+        company: "  ",
+        role: "",
+        slug: "",
+      }),
+    ).toEqual(["Company", "Role", "Your application link"]);
+  });
+
+  it("blocks application link when the slug format is invalid", () => {
+    expect(
+      getApplicationPublishBlockers({
+        ...complete,
+        slug: "Bad Slug!",
+      }),
+    ).toEqual(["Your application link"]);
+  });
+
+  it("blocks résumé when primary is selected without a primary_cv_id", () => {
+    expect(
+      getApplicationPublishBlockers({
+        ...complete,
+        cv_type: "primary",
+        primary_cv_id: null,
+        cv_url: "https://r2.example.com/cv.pdf",
+      }),
+    ).toEqual(["Your résumé"]);
+  });
+
+  it("blocks résumé when primary has an id but no cv_url", () => {
+    expect(
+      getApplicationPublishBlockers({
+        ...complete,
+        cv_type: "primary",
+        primary_cv_id: "11111111-1111-4111-8111-111111111111",
+        cv_url: null,
+      }),
+    ).toEqual(["Your résumé"]);
+  });
+
   it("formats a publish error message", () => {
     expect(formatPublishBlockersError(["Your résumé", "YouTube intro"])).toBe(
       "Required before publishing: Your résumé, YouTube intro",
