@@ -41,8 +41,10 @@ interface ConfirmDialogProps {
  *
  * Dismissal (Cancel, backdrop, Escape) always goes through `dialog.close()`;
  * `onCancel` is emitted only from the `close` listener so each cancel runs once
- * (F25-058). Confirm sets a flag so the same listener does not call `onCancel`.
- * While `confirming`, dismiss paths are blocked so in-flight work can finish.
+ * (F25-058). Confirm and mid-action set a flag so the same listener does not
+ * call `onCancel`. Escape / Cancel clear that flag if a mid-action failed and
+ * left the dialog open. While `confirming` or mid-action loading, dismiss
+ * paths are blocked so in-flight work can finish.
  */
 export default function ConfirmDialog({
   open,
@@ -169,6 +171,9 @@ export default function ConfirmDialog({
                 ) {
                   return;
                 }
+                // Same as Confirm: closing after success must not emit onCancel.
+                // Failed mid-actions leave the dialog open; Escape/Cancel reset.
+                confirmedRef.current = true;
                 onMidAction();
               }}
             >

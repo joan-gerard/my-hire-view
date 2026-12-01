@@ -505,7 +505,7 @@ These comments do not need a fix on this spike.
 
 **I06 — Step-list copy is unused.** The wizard that read those titles is gone. Error mapping still uses the step ids. The title edits do not appear anywhere.
 
-**I07 — Save Draft in the leave dialog is treated as cancel.** A successful save-and-leave does run the stay handler afterwards, because the dialog never marks that action as confirmed. The leave is already committed before that handler runs. The handler only clears the pending leave. It does not bring the person back. A failed save leaves the dialog open, which is what we want.
+**I07 — Save Draft in the leave dialog is treated as cancel.** A successful save-and-leave used to run the stay handler afterwards, because the dialog never marked that action as confirmed. Leave was already committed, so Stay only cleared an empty pending leave — no user-facing bounce-back. **Fixed:** mid-action now sets the same confirmed flag as Confirm, so only real cancels emit `onCancel`.
 
 **I08 — Suggested extra tests.** One asks for a preview case where the résumé link is set and the file is missing. Another asks for more publish-checklist cases (library résumé, company, role, link). The product paths exist. The gap is test coverage, which this spike does not need in order to judge the form.
 
