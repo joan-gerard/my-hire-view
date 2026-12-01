@@ -501,7 +501,7 @@ These comments do not need a fix on this spike.
 
 **I04 — Row alignment setting does nothing.** The layout ignores it on purpose. Labels sit at the top of the row. The setting is leftover from an older layout.
 
-**I05 — Unused eye icons.** Nothing uses these icons. The password field has its own icon. Removing the extras is cleanup.
+**I05 — Unused eye icons.** Nothing used these icons; the password field had its own SVG. **Fixed:** PasswordField now uses the shared `EyeIcon` / `EyeOffIcon` exports.
 
 **I06 — Step-list copy is unused.** The wizard that read those titles is gone. Error mapping still uses the step ids. The title edits do not appear anywhere.
 
