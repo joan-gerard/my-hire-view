@@ -507,7 +507,7 @@ These comments do not need a fix on this spike.
 
 **I07 — Save Draft in the leave dialog is treated as cancel.** A successful save-and-leave used to run the stay handler afterwards, because the dialog never marked that action as confirmed. Leave was already committed, so Stay only cleared an empty pending leave — no user-facing bounce-back. **Fixed:** mid-action now sets the same confirmed flag as Confirm, so only real cancels emit `onCancel`.
 
-**I08 — Suggested extra tests.** One asks for a preview case where the résumé link is set and the file is missing. Another asks for more publish-checklist cases (library résumé, company, role, link). The product paths exist. The gap is test coverage, which this spike does not need in order to judge the form.
+**I08 — Suggested extra tests.** One asked for a preview case where the résumé link is set and the file is missing — **fixed** (`cv_url` set + `cv_exists: false`). Another asks for more publish-checklist cases (library résumé, company, role, link); those product paths exist, and that remaining coverage gap is optional for judging this form.
 
 **I09 — Backlog numbers collide.** Pinning favourite applications reused number 130, which the résumé-wording ticket also uses. **Fixed:** the pin/favourite ticket is now `L13-131` in both backlog tables. Still does not change this form.
 
