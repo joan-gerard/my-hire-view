@@ -12,6 +12,7 @@ Each endpoint lists **What works** (practices already in place). Open follow-ups
 - [Applications](#applications)
   - [GET applications](#get-applications) — `GET /api/applications`
   - [GET application status counts](#get-application-status-counts) — `GET /api/applications/counts`
+  - [GET prior application videos](#get-prior-application-videos) — `GET /api/applications/prior-videos`
   - [POST applications](#post-applications) — `POST /api/applications`
   - [PUT applications](#put-applications) — `PUT /api/applications`
   - [DELETE applications](#delete-applications) — `DELETE /api/applications`
@@ -175,6 +176,40 @@ One snapshot of the authenticated user’s application tallies for the dashboard
 | `data.active` | `number` | Live / published |
 | `data.draft` | `number` | Not visible to recruiters |
 | `data.archived` | `number` | Hidden from recruiters |
+
+---
+
+### GET prior application videos
+
+`GET /api/applications/prior-videos`
+
+Lightweight list for the create/edit **Reuse a video** dropdown. Returns up to **5** of the authenticated user’s newest applications that have a non-empty `video_url`. Selects only `id`, `company`, `role`, `video_url` — no profile lookup and **no** R2 `HeadObject` (unlike `GET /api/applications`). Prefer this over the dashboard list for video reuse.
+
+- **Auth:** Required
+- **Rate limit:** Default (60/min)
+- **Errors:** `401` `{ error: "Unauthorized" }`; `429`; `500` `{ error: string }`
+
+**Success — `200`**
+
+```json
+{
+  "data": [
+    {
+      "id": "uuid",
+      "company": "Acme",
+      "role": "Engineer",
+      "video_url": "https://www.youtube.com/watch?v=…"
+    }
+  ]
+}
+```
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `data[].id` | `string` (UUID) | Application id (form excludes the app being edited) |
+| `data[].company` | `string` | Label for the reuse menu |
+| `data[].role` | `string` | Label for the reuse menu |
+| `data[].video_url` | `string` | Trimmed non-empty YouTube URL |
 
 **What works**
 

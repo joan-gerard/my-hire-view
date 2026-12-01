@@ -76,7 +76,10 @@ import { copyToClipboard } from "@/lib/utils/clipboard";
 import type { SlugSegmentOrder } from "@/lib/utils/slug-generate";
 import { getApplicationUrl, getBaseUrl } from "@/lib/utils/url";
 import { validateYouTubeUrl } from "@/lib/utils/youtube";
-import { YOUTUBE_UNAVAILABLE_MESSAGE } from "@/lib/utils/youtube-preview";
+import {
+  YOUTUBE_UNAVAILABLE_MESSAGE,
+  YOUTUBE_UPSTREAM_MESSAGE,
+} from "@/lib/utils/youtube-preview";
 import {
   buildAboutYouSummary,
   shouldCollapseAboutYouByDefault,
@@ -997,7 +1000,10 @@ export default function ApplicationForm({
   const hasUsableCv = hasCv && !stillUsingMissingSavedCv;
   const hasValidVideo = videoStatus.kind === "ready";
   const videoUrlEntered = Boolean(formData.video_url.trim());
-  /** Entered URL that failed format or oEmbed — blocks Save until fixed or cleared. */
+  /**
+   * Entered URL that is invalid or YouTube-rejected — blocks Save until fixed.
+   * Temporary check failures (`check_failed`) are soft: draft can still save.
+   */
   const videoHardBlock =
     videoUrlEntered &&
     (videoStatus.kind === "invalid_url" ||
@@ -1108,7 +1114,16 @@ export default function ApplicationForm({
         });
       }
       if (!hasUsableCv) items.push({ name: "Your résumé", stepId: "materials" });
-      if (!hasValidVideo) items.push({ name: "YouTube intro", stepId: "video" });
+      if (!hasValidVideo) {
+        items.push({
+          name: "YouTube intro",
+          note:
+            videoStatus.kind === "check_failed"
+              ? videoStatus.message || YOUTUBE_UPSTREAM_MESSAGE
+              : undefined,
+          stepId: "video",
+        });
+      }
     } else if (videoHardBlock) {
       items.push({
         name: "YouTube intro",
@@ -1159,11 +1174,13 @@ export default function ApplicationForm({
       items.push({
         name: "YouTube intro",
         note:
-          videoHardBlock && videoStatus.kind === "unavailable"
-            ? videoStatus.message || YOUTUBE_UNAVAILABLE_MESSAGE
-            : videoHardBlock
-              ? "a valid video"
-              : "a video",
+          videoStatus.kind === "check_failed"
+            ? videoStatus.message || YOUTUBE_UPSTREAM_MESSAGE
+            : videoHardBlock && videoStatus.kind === "unavailable"
+              ? videoStatus.message || YOUTUBE_UNAVAILABLE_MESSAGE
+              : videoHardBlock
+                ? "a valid video"
+                : "a video",
         stepId: "video",
       });
     }
@@ -1510,6 +1527,9 @@ export default function ApplicationForm({
         else if (videoStatus.kind === "unavailable")
           newErrors.video_url =
             videoStatus.message || YOUTUBE_UNAVAILABLE_MESSAGE;
+        else if (videoStatus.kind === "check_failed")
+          newErrors.video_url =
+            videoStatus.message || YOUTUBE_UPSTREAM_MESSAGE;
         else if (videoStatus.kind === "checking")
           newErrors.video_url = "Wait for the video check to finish";
         else if (!hasValidVideo)
@@ -1517,7 +1537,8 @@ export default function ApplicationForm({
         if (!firstName) newErrors.first_name = "First name is required";
         if (!lastName) newErrors.last_name = "Last name is required";
       } else if (videoUrlEntered && (videoHardBlock || videoStillChecking)) {
-        // Draft: when a URL is entered, require a usable (embeddable) video.
+        // Draft: hard-block invalid / YouTube-rejected URLs. Temporary check
+        // failures do not block draft save (retry from the field).
         if (videoStatus.kind === "unavailable") {
           newErrors.video_url =
             videoStatus.message || YOUTUBE_UNAVAILABLE_MESSAGE;

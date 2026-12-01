@@ -282,7 +282,7 @@ Create and clear that link in one update step, and keep it in state.
 ### V16 — A temporary YouTube check failure blocks save
 
 **Severity:** Medium. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 A video that is private or cannot be embedded is a real block, and save should wait. A failed check for another reason (the service is down, the request is rate-limited, or the session expired) is reported the same way. Save and draft save stay blocked until the person retypes the link. There is no retry.
 
@@ -290,10 +290,12 @@ If we leave it, a short outage looks like a bad video and stops a draft that was
 
 Treat those temporary failures as “could not check,” and let the person retry. Keep the hard block for a video YouTube itself rejects.
 
+**Fix:** Temporary check failures (outage, rate limit, network) are a soft **could not check** state with **Try again**. They no longer hard-block draft Save. Private / non-embeddable videos still hard-block. Publish and live Save still need a successful check.
+
 ### V17 — Reusing an earlier video loads the full application list
 
 **Severity:** Medium. **Effort:** Medium.
-**Status:** In Progress.
+**Status:** Done.
 
 The “reuse a video” list asks for up to 50 applications. That list endpoint also checks whether each résumé file still exists in storage. The video list only needs the old video links.
 
@@ -301,16 +303,20 @@ If we leave it, opening create or edit can trigger up to 50 storage checks that 
 
 Load prior video links from a lighter request that does not check résumé files.
 
+**Fix:** Create/edit reuse now calls `GET /api/applications/prior-videos`: the newest **5** applications that have a video, with only id / company / role / video URL. No résumé storage checks. The form still dedupes by video id and skips the app being edited.
+
 ### V18 — A link that is not YouTube can pass the video check
 
 **Severity:** Low. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 The video check looks for the text `youtube.com/watch` (and a few other YouTube shapes) anywhere in the link. It does not check that the site is actually YouTube. A different site that contains that text can be accepted, and the form then treats the extracted clip id as a YouTube video.
 
 If we leave it, a non-YouTube link can be saved as the pitch.
 
 Accept the link only when the site is YouTube or the YouTube short domain.
+
+**Fix:** Video id extraction parses the URL and accepts only `youtube.com` (and subdomains) or `youtu.be`. A lookalike host that merely contains that text in the path or query is rejected.
 
 ---
 

@@ -13,7 +13,13 @@ export type YouTubeFieldStatus =
   | { kind: "invalid_url" }
   | { kind: "checking" }
   | { kind: "ready"; title: string; thumbnailUrl: string; videoId: string }
-  | { kind: "unavailable"; message: string };
+  /** YouTube rejected the video (private / not embeddable) — hard block. */
+  | { kind: "unavailable"; message: string }
+  /**
+   * Temporary check failure (outage, rate limit, network). Soft: draft can
+   * still save; publish waits until the person retries successfully.
+   */
+  | { kind: "check_failed"; message: string };
 
 type PriorVideoOption = {
   videoId: string;
@@ -71,6 +77,8 @@ export default function YouTubeUrlInput({
   );
   const [playing, setPlaying] = useState(false);
   const [priorVideos, setPriorVideos] = useState<PriorVideoOption[]>([]);
+  /** Bumped by Try again so the same URL re-runs the oEmbed check. */
+  const [retryNonce, setRetryNonce] = useState(0);
   const previewGenRef = useRef(0);
   const onStatusChangeRef = useRef(onStatusChange);
   onStatusChangeRef.current = onStatusChange;
@@ -95,7 +103,8 @@ export default function YouTubeUrlInput({
     let cancelled = false;
     async function loadPriorVideos() {
       try {
-        const res = await fetch("/api/applications?limit=50", {
+        // Light endpoint: last few apps with a video — no résumé HeadObject work.
+        const res = await fetch("/api/applications/prior-videos", {
           credentials: "include",
         });
         if (!res.ok || cancelled) return;
@@ -117,7 +126,8 @@ export default function YouTubeUrlInput({
           ) {
             continue;
           }
-          const url = typeof row.video_url === "string" ? row.video_url.trim() : "";
+          const url =
+            typeof row.video_url === "string" ? row.video_url.trim() : "";
           if (!url) continue;
           const videoId = extractVideoId(url);
           if (!videoId || byVideoId.has(videoId)) continue;
@@ -216,26 +226,27 @@ export default function YouTubeUrlInput({
             return;
           }
 
+          // 429 / 502 / 500 / upstream code — temporary; do not hard-block drafts.
           publishStatus({
-            kind: "unavailable",
+            kind: "check_failed",
             message: body.error || YOUTUBE_UPSTREAM_MESSAGE,
           });
         } catch {
           if (gen !== previewGenRef.current) return;
           publishStatus({
-            kind: "unavailable",
+            kind: "check_failed",
             message: YOUTUBE_UPSTREAM_MESSAGE,
           });
         }
       })();
-    }, PREVIEW_DEBOUNCE_MS);
+    }, retryNonce > 0 ? 0 : PREVIEW_DEBOUNCE_MS);
 
     return () => {
       window.clearTimeout(timer);
     };
-    // publishStatus closes over setState; value is the only input we care about.
+    // publishStatus closes over setState; value + retry drive the check.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  }, [value, retryNonce]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onChange(e.target.value);
@@ -247,6 +258,7 @@ export default function YouTubeUrlInput({
       : status.kind === "invalid_url"
         ? localFormatError
         : undefined;
+  /** Soft check failures use their own row (message + Try again), not the input error. */
   const shownError = externalError || previewError;
 
   const currentVideoId = extractVideoId(value.trim());
@@ -303,6 +315,21 @@ export default function YouTubeUrlInput({
         <p className="text-xs text-[var(--muted)]" role="status">
           Checking video…
         </p>
+      ) : null}
+
+      {status.kind === "check_failed" ? (
+        <div className="flex flex-wrap items-center gap-3" role="status">
+          <p className="text-sm text-[var(--status-warning-fg)]">
+            {status.message}
+          </p>
+          <button
+            type="button"
+            className="text-sm font-medium text-[var(--ink)] underline decoration-[var(--ink)]/30 underline-offset-2 hover:decoration-[var(--ink)]"
+            onClick={() => setRetryNonce((n) => n + 1)}
+          >
+            Try again
+          </button>
+        </div>
       ) : null}
 
       {status.kind === "ready" ? (

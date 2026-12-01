@@ -117,4 +117,19 @@ describe("GET /api/youtube/preview", () => {
     const response = await GET(makeGetRequest("https://example.com"));
     expect(response.status).toBe(400);
   });
+
+  it("returns 502 with upstream code when the check is temporarily unavailable", async () => {
+    mockFetchYouTubeOEmbedPreview.mockResolvedValue({
+      ok: false,
+      code: "upstream",
+      error: "Could not check this YouTube video. Try again.",
+    });
+
+    const response = await GET(
+      makeGetRequest("https://www.youtube.com/watch?v=dQw4w9WgXcQ"),
+    );
+    expect(response.status).toBe(502);
+    const json = await response.json();
+    expect(json.code).toBe("upstream");
+  });
 });

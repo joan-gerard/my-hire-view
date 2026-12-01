@@ -51,7 +51,10 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("GET /api/youtube/preview:", error);
     return NextResponse.json(
-      { error: "Could not check this YouTube video. Try again." },
+      {
+        error: "Could not check this YouTube video. Try again.",
+        code: "upstream",
+      },
       { status: 500 },
     );
   }

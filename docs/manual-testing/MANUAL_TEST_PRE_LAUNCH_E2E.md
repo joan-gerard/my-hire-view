@@ -399,6 +399,7 @@ Header nav still says **Profile**. Page title is **Account settings** with tabs:
 - [ ] Valid `youtube.com/embed/…` accepted
 - [ ] Valid Shorts URL accepted
 - [ ] Invalid URL (Vimeo, example.com, garbage) → “Please enter a valid YouTube URL”; Save blocked
+- [ ] Non-YouTube host that only embeds `youtube.com/watch` in the path/query is rejected (not treated as a pitch)
 - [ ] Empty video is allowed on **draft** save (F40); **Publish** (and saving a live app) still requires YouTube. The create blocked-reason line does not require **YouTube intro** for draft save
 
 ### Local browser draft (create only)
