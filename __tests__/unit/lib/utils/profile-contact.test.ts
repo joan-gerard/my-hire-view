@@ -1,5 +1,6 @@
 import {
   applicationHasVisibleRecruiterContact,
+  persistedDefaultShow,
   hasVisibleRecruiterContact,
   resolveApplicationContactEmail,
 } from "@/lib/utils/profile-contact";
@@ -90,6 +91,18 @@ describe("hasVisibleRecruiterContact", () => {
         showLinkedin: true,
       }),
     ).toBe(false);
+  });
+});
+
+describe("persistedDefaultShow", () => {
+  it("saves off when the switch is forced Hidden", () => {
+    expect(persistedDefaultShow(false, true)).toBe(false);
+    expect(persistedDefaultShow(false, false)).toBe(false);
+  });
+
+  it("saves the person’s choice when the switch can change", () => {
+    expect(persistedDefaultShow(true, true)).toBe(true);
+    expect(persistedDefaultShow(true, false)).toBe(false);
   });
 });
 

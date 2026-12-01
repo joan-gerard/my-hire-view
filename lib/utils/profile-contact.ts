@@ -69,6 +69,15 @@ export function hasVisibleRecruiterContact(
 }
 
 /**
+ * Value to persist for a Profile “show on new applications” switch.
+ * When the control is forced Hidden (nothing valid to show), save off so the
+ * stored default matches what the person saw.
+ */
+export function persistedDefaultShow(available: boolean, checked: boolean): boolean {
+  return available && checked;
+}
+
+/**
  * Applications store null for hidden fields, so a non-empty stored value means
  * that channel is visible on the public page.
  */

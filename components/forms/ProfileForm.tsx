@@ -22,6 +22,7 @@ import {
 import { notifyOnboardingChecklistChanged } from "@/lib/utils/onboarding-checklist-sync";
 import {
   hasVisibleRecruiterContact,
+  persistedDefaultShow,
   RECRUITER_CONTACT_PROFILE_WARNING,
   resolveApplicationContactEmail,
 } from "@/lib/utils/profile-contact";
@@ -75,17 +76,8 @@ function ProfileDefaultShowToggle({
 
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-const EMAIL_DIFFERS_FROM_ACCOUNT_TIP =
-  "You can use a different email for applications. It does not change the email you sign in with.";
-
-function emailsMatch(
-  a: string | null | undefined,
-  b: string | null | undefined,
-): boolean {
-  const left = (a ?? "").trim().toLowerCase();
-  const right = (b ?? "").trim().toLowerCase();
-  return Boolean(left) && left === right;
-}
+const APPLICATION_EMAIL_TIP =
+  "Show a different email on your applications. Your sign-in email will stay the same.";
 
 export type ProfileFormAccountChrome = {
   email: string | null;
@@ -198,15 +190,16 @@ export default function ProfileForm({
   const firstName = normalizeText(formData.first_name);
   const lastName = normalizeText(formData.last_name);
   const namesValid = Boolean(firstName && lastName);
-  const showAccountEmailTip = emailsMatch(
-    formData.contact_email,
+  const pictureDirty = Boolean(pendingFile) || pictureRemoved;
+
+  const resolvedContactEmail = resolveApplicationContactEmail(
+    { contact_email: formData.contact_email },
     accountChrome.email,
   );
 
-  const pictureDirty = Boolean(pendingFile) || pictureRemoved;
-
   const defaultShowAvailability: DefaultShowAvailability = {
-    default_show_email: Boolean(normalizeText(formData.contact_email)),
+    // Same address new applications use: profile email, else the sign-in email.
+    default_show_email: Boolean(resolvedContactEmail),
     default_show_phone: Boolean(normalizeText(formData.phone)),
     default_show_profile_picture: hasProfilePicture,
     default_show_location: Boolean(normalizeText(formData.location)),
@@ -219,6 +212,22 @@ export default function ProfileForm({
       formData.portfolio_url,
     ),
   };
+
+  const persistedShowEmail = persistedDefaultShow(
+    defaultShowAvailability.default_show_email,
+    formData.default_show_email,
+  );
+  const persistedShowLinkedin = persistedDefaultShow(
+    defaultShowAvailability.default_show_linkedin,
+    formData.default_show_linkedin,
+  );
+  const persistedShowPortfolio = persistedDefaultShow(
+    defaultShowAvailability.default_show_portfolio,
+    formData.default_show_portfolio,
+  );
+  const initialShowEmail = initialData?.default_show_email !== false;
+  const initialShowLinkedin = initialData?.default_show_linkedin !== false;
+  const initialShowPortfolio = initialData?.default_show_portfolio !== false;
 
   const isDirty =
     !hasExistingProfile ||
@@ -233,30 +242,24 @@ export default function ProfileForm({
       (normalizeText(initialData?.contact_email) ||
         normalizeText(accountChrome.email)) ||
     normalizeText(formData.phone) !== normalizeText(initialData?.phone) ||
-    formData.default_show_email !==
-      (initialData?.default_show_email !== false) ||
+    persistedShowEmail !== initialShowEmail ||
     formData.default_show_phone !==
       (initialData?.default_show_phone !== false) ||
     formData.default_show_profile_picture !==
       (initialData?.default_show_profile_picture !== false) ||
     formData.default_show_location !==
       (initialData?.default_show_location !== false) ||
-    formData.default_show_linkedin !==
-      (initialData?.default_show_linkedin !== false) ||
-    formData.default_show_portfolio !==
-      (initialData?.default_show_portfolio !== false) ||
+    persistedShowLinkedin !== initialShowLinkedin ||
+    persistedShowPortfolio !== initialShowPortfolio ||
     pictureDirty;
 
   const hasRecruiterContactDefault = hasVisibleRecruiterContact({
-    email: resolveApplicationContactEmail(
-      { contact_email: formData.contact_email },
-      accountChrome.email,
-    ),
+    email: resolvedContactEmail,
     phone: formData.phone,
     linkedin_url: formData.linkedin_url,
-    showEmail: formData.default_show_email,
+    showEmail: persistedShowEmail,
     showPhone: formData.default_show_phone,
-    showLinkedin: formData.default_show_linkedin,
+    showLinkedin: persistedShowLinkedin,
   });
 
   const loading = submitPhase !== "idle";
@@ -344,12 +347,12 @@ export default function ProfileForm({
         linkedin_url: normalizeText(formData.linkedin_url) || null,
         contact_email: normalizeText(formData.contact_email) || null,
         phone: normalizeText(formData.phone) || null,
-        default_show_email: formData.default_show_email,
+        default_show_email: persistedShowEmail,
         default_show_phone: formData.default_show_phone,
         default_show_profile_picture: formData.default_show_profile_picture,
         default_show_location: formData.default_show_location,
-        default_show_linkedin: formData.default_show_linkedin,
-        default_show_portfolio: formData.default_show_portfolio,
+        default_show_linkedin: persistedShowLinkedin,
+        default_show_portfolio: persistedShowPortfolio,
       };
       if (profilePictureUrl !== undefined) {
         body.profile_picture_url = profilePictureUrl;
@@ -636,20 +639,15 @@ export default function ProfileForm({
                   >
                     Email
                   </label>
-                  {showAccountEmailTip ? (
-                    <AdminTooltip
-                      label={EMAIL_DIFFERS_FROM_ACCOUNT_TIP}
-                      side="top"
+                  <AdminTooltip label={APPLICATION_EMAIL_TIP} side="top">
+                    <button
+                      type="button"
+                      className="inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--muted)] hover:text-[var(--ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
+                      aria-label={APPLICATION_EMAIL_TIP}
                     >
-                      <button
-                        type="button"
-                        className="inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--muted)] hover:text-[var(--ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
-                        aria-label={EMAIL_DIFFERS_FROM_ACCOUNT_TIP}
-                      >
-                        <QuestionIcon className="size-4" />
-                      </button>
-                    </AdminTooltip>
-                  ) : null}
+                      <QuestionIcon className="size-4" />
+                    </button>
+                  </AdminTooltip>
                 </div>
                 <div className="mt-1">
                   <Input

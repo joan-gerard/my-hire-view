@@ -17,6 +17,12 @@ The 28 valid issues come from 48 comments. The 11 invalid issues cover the other
 - Valid issues use `V01`–`V28`.
 - Invalid issues use `I01`–`I11`.
 
+**How to update this review**
+
+- Keep the original feedback text for each issue. Do not delete or rewrite it when work lands.
+- Append outcomes under the entry: **Status**, **Product decision**, **Fix**, or a short cleanup note.
+- Only change the original feedback when asked to clarify that feedback (for example after a product question).
+
 **How to read severity**
 
 - **High.** People hit this in normal use. It blocks a main action, or it shows contact the person meant to hide.
@@ -51,7 +57,11 @@ Cleanup done: removed the unused Preview footer and the Publish-from-preview pro
 **Severity:** High. **Effort:** Small.
 **Status:** Done.
 
-A draft can be published from its card only when every publish requirement is present. One requirement is a visible email, phone, or LinkedIn link. The dashboard list was not loading those three fields, so every draft looked like it had no contact method.
+A draft can be published from its card only when every publish requirement is present. One requirement is a visible email, phone, or LinkedIn link. The dashboard list never asks the server for those three fields, so every draft looks like it has no contact method.
+
+If we leave it, a finished draft stays unpublished from the card. The card also looks unfinished. The person has to open the form and publish there, even when the page is already complete.
+
+Include email, phone, and LinkedIn in the list the dashboard loads, and in the type that describes a card.
 
 **Fix:** the list query and the card type now include email, phone, and LinkedIn. A finished draft can publish from its card. A draft that really has no contact method still stays blocked.
 
@@ -75,7 +85,7 @@ A draft can be published from its card only when every publish requirement is pr
 ### V04 — A switch that reads Hidden can still be saved as shown
 
 **Severity:** Medium. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 On Profile, the Visible / Hidden switch under a field is forced to Hidden when that field is treated as empty or not good enough to show. The saved setting is a separate on/off value, and it is not updated to match the switch.
 
@@ -87,6 +97,11 @@ Two cases:
 If we leave it, a person who sees Hidden can still publish that contact on the next application.
 
 When the switch is forced to Hidden, save the off value. For email, decide the switch from the same address the application will use, including the sign-in email when the profile email is empty.
+
+**Fix:**
+
+- Email uses the same address a new application will use (profile email, or the sign-in email when the box is empty). Clearing the box no longer forces Hidden while new applications still show the sign-in email. The person can turn the switch off, and that off value is what gets saved.
+- LinkedIn and Portfolio save off when the link is not good enough to show, so a switch that reads Hidden is stored as Hidden.
 
 ### V05 — A create request that leaves email or phone out ignores the hide setting
 
