@@ -513,7 +513,7 @@ These comments do not need a fix on this spike.
 
 **I10 — User guide mentions an internal ticket.** The account-settings note named the résumé-wording ticket. **Fixed:** kept the “tab label still says CVs” description and dropped the `F42-130` id.
 
-**I11 — Database type list omits the collapse preference.** The new preference column is missing from the generated-style database types. The app reads and saves it through the profile type, and the preference works. Updating the type list does not change what people see.
+**I11 — Database type list omits the collapse preference.** The new preference column was missing from the generated-style database types. The app already read and saved it through the profile type. **Fixed:** added `collapse_about_you` to profiles Row / Insert / Update in `lib/types/database.ts` to match migration 033.
 
 ---
 

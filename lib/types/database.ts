@@ -133,6 +133,7 @@ export interface Database {
           default_show_location: boolean;
           default_show_linkedin: boolean;
           default_show_portfolio: boolean;
+          collapse_about_you: boolean;
         };
         Insert: {
           user_id: string;
@@ -152,6 +153,7 @@ export interface Database {
           default_show_location?: boolean;
           default_show_linkedin?: boolean;
           default_show_portfolio?: boolean;
+          collapse_about_you?: boolean;
         };
         Update: {
           public_id?: string;
@@ -170,6 +172,7 @@ export interface Database {
           default_show_location?: boolean;
           default_show_linkedin?: boolean;
           default_show_portfolio?: boolean;
+          collapse_about_you?: boolean;
         };
       };
     };
