@@ -511,7 +511,7 @@ These comments do not need a fix on this spike.
 
 **I09 — Backlog numbers collide.** Pinning favourite applications reused number 130, which the résumé-wording ticket also uses. **Fixed:** the pin/favourite ticket is now `L13-131` in both backlog tables. Still does not change this form.
 
-**I10 — User guide mentions an internal ticket.** The account-settings note names the résumé-wording ticket. That guide is an internal doc. The tab label it describes is accurate.
+**I10 — User guide mentions an internal ticket.** The account-settings note named the résumé-wording ticket. **Fixed:** kept the “tab label still says CVs” description and dropped the `F42-130` id.
 
 **I11 — Database type list omits the collapse preference.** The new preference column is missing from the generated-style database types. The app reads and saves it through the profile type, and the preference works. Updating the type list does not change what people see.
 
