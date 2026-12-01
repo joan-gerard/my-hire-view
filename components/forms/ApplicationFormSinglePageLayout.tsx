@@ -41,9 +41,9 @@ export function RequiredFieldMark() {
 export type FieldLabelTipTone = "draft" | "ready" | "idle";
 
 /**
- * Status marker before a field label (tooltip).
- * Lives in the label’s text flow with `align-text-bottom` so the dot lines
- * up with the bottom of the letters (not the flex line box).
+ * Status marker beside a field label (tooltip).
+ * Sits outside `<label htmlFor>` so the tip is not folded into the control name.
+ * `align-text-bottom` keeps the dot lined up with the letters.
  */
 export function FieldLabelTip({
   tip,
@@ -60,7 +60,7 @@ export function FieldLabelTip({
         : "bg-[var(--status-dot-draft)]";
 
   return (
-    <span className="mr-1 inline-block align-text-bottom pb-px leading-none">
+    <span className="inline-flex shrink-0 items-center self-center leading-none">
       <AdminTooltip label={tip} side="top">
         <button
           type="button"
@@ -204,13 +204,11 @@ export function ApplicationFormFieldRow({
   const requiredMark = required ? <RequiredFieldMark /> : null;
   const title = labelFor ? (
     <label htmlFor={labelFor} className={FIELD_TITLE}>
-      {tipMark}
       {label}
       {requiredMark}
     </label>
   ) : (
     <p className={FIELD_TITLE}>
-      {tipMark}
       {label}
       {requiredMark}
     </p>
@@ -218,6 +216,7 @@ export function ApplicationFormFieldRow({
   const copy = (
     <div className="min-w-0">
       <div className="flex items-center gap-1">
+        {tipMark}
         {title}
         {info ? (
           <button

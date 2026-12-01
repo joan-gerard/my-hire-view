@@ -355,7 +355,7 @@ Restore the tall shell, or change the note if the short shell is the choice.
 ### V21 — Deleting a library résumé drops the keyboard user
 
 **Severity:** Medium. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 In Manage library, Delete closes the row menu and shows a confirm box under the row. Focus is not moved into that box, or back to the row. The menu item that had focus is gone.
 
@@ -363,10 +363,12 @@ If we leave it, keyboard and screen-reader users lose their place and may not he
 
 Move focus into the confirm when it appears. On cancel, return focus to the row.
 
+**Fix:** When the inline delete confirm opens, focus moves to Cancel. Cancel returns focus to that row’s More options control.
+
 ### V22 — The link-order menu does not keep keyboard users oriented
 
 **Severity:** Medium. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 This covers both comments on the Company + Role menu.
 
@@ -376,10 +378,12 @@ If we leave it, keyboard users tab into an unexpected place, and screen-reader u
 
 Return focus to the button after a choice. Expose the highlighted option to assistive technology, or move real focus through the options.
 
+**Fix:** After a choice, focus returns to the menu button. While open, the button exposes the highlighted option with `aria-activedescendant`, and options stay out of the tab order.
+
 ### V23 — Name fields are hard to reach and hard to name
 
 **Severity:** Medium. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 This covers both comments on the read-only name rows.
 
@@ -391,10 +395,12 @@ If we leave it, a missing name in the publish list does not move keyboard focus,
 
 Give the empty message an id and make it focusable without adding it to the tab order. Do the same for the filled value, and give that value a role so its name is allowed.
 
+**Fix:** Empty and filled read-only values both use the row id and `tabIndex={-1}` so publish “add…” can focus them. Filled values use `role="group"` with the field name so the label association is valid.
+
 ### V24 — Buttons sit inside field labels
 
 **Severity:** Medium. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 This covers the status dot and the résumé controls.
 
@@ -404,16 +410,20 @@ If we leave it, screen readers announce the status or the button as part of the 
 
 Place the status dot and those buttons beside the label, outside it.
 
+**Fix:** The status tip sits beside the field title, outside `<label htmlFor>`. Manage library, Choose a PDF / Manage, and the empty-library upload control sit beside their radio rows, outside the radio labels.
+
 ### V25 — The file picker is announced twice
 
 **Severity:** Low. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 The hidden file input and the visible Choose button share one name. The hidden input is still exposed to screen readers.
 
 If we leave it, the person hears two controls with the same name.
 
 Hide the file input from assistive technology and keep the visible button.
+
+**Fix:** The hidden file input is `aria-hidden` and no longer carries a duplicate name. Only the visible Choose button is exposed.
 
 ---
 

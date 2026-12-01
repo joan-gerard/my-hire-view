@@ -28,12 +28,14 @@ export default function SlugOrderDropdown({
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const listId = useId();
   const selectedIndex = Math.max(
     0,
     OPTIONS.findIndex((option) => option.value === value),
   );
   const selected = OPTIONS[selectedIndex] ?? OPTIONS[0];
+  const activeOptionId = `${listId}-option-${activeIndex}`;
 
   useEffect(() => {
     if (!open) return;
@@ -47,16 +49,22 @@ export default function SlugOrderDropdown({
   const choose = (next: SlugSegmentOrder) => {
     onChange(next);
     setOpen(false);
+    // Choosing unmounts the option that may have held focus — return to trigger.
+    queueMicrotask(() => {
+      triggerRef.current?.focus();
+    });
   };
 
   return (
     <div ref={rootRef} className="relative">
       <button
+        ref={triggerRef}
         type="button"
         id={id}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
+        aria-activedescendant={open ? activeOptionId : undefined}
         aria-label={
           fieldLabel ? `${fieldLabel}, ${selected.label}` : selected.label
         }
@@ -109,8 +117,10 @@ export default function SlugOrderDropdown({
               <li key={option.value} role="none">
                 <button
                   type="button"
+                  id={`${listId}-option-${index}`}
                   role="option"
                   aria-selected={isSelected}
+                  tabIndex={-1}
                   className={`flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2 text-left text-sm text-[var(--ink)] ${
                     isActive ? "bg-[var(--ink)]/[0.04]" : ""
                   }`}

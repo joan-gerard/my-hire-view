@@ -147,7 +147,7 @@ export default function FileUpload({
             type="file"
             accept="application/pdf"
             onChange={handleFileChange}
-            aria-label={chooseLabel}
+            aria-hidden="true"
             disabled={selectionLocked}
             className="sr-only"
             tabIndex={-1}

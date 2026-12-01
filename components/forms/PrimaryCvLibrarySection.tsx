@@ -21,7 +21,13 @@ import {
   primaryCvPostDeleteStatusMessage,
 } from "@/lib/types/primary-cv";
 import { notifyOnboardingChecklistChanged } from "@/lib/utils/onboarding-checklist-sync";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type Ref,
+} from "react";
 
 export type PrimaryCvLibrarySectionProps = {
   /** Called whenever the library list is refreshed after load/upload/delete. */
@@ -57,10 +63,13 @@ function PrimaryCvRowMenu({
   url,
   disabled,
   onDelete,
+  triggerRef,
 }: {
   url: string;
   disabled: boolean;
   onDelete: () => void;
+  /** Used to restore focus after an inline delete confirm is cancelled. */
+  triggerRef?: Ref<HTMLButtonElement>;
 }) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -81,6 +90,7 @@ function PrimaryCvRowMenu({
     <div className="relative shrink-0" ref={menuRef}>
       <AdminTooltip label="More options">
         <button
+          ref={triggerRef}
           type="button"
           disabled={disabled}
           onClick={() => setOpen((prev) => !prev)}
@@ -158,6 +168,15 @@ export default function PrimaryCvLibrarySection({
     null,
   );
   const [deleting, setDeleting] = useState(false);
+  /** Focus lands here when an embedded delete confirm opens (V21). */
+  const deleteCancelRef = useRef<HTMLButtonElement>(null);
+  /** Row "More options" triggers — restore focus here when cancel closes confirm. */
+  const rowMenuTriggerRefs = useRef(new Map<string, HTMLButtonElement>());
+
+  useEffect(() => {
+    if (!embedded || !pendingDelete) return;
+    deleteCancelRef.current?.focus();
+  }, [embedded, pendingDelete]);
 
   const applyItems = useCallback((next: PrimaryCv[]) => {
     if (!mountedRef.current) return;
@@ -318,6 +337,16 @@ export default function PrimaryCvLibrarySection({
     });
   };
 
+  const cancelPendingDelete = () => {
+    if (deleting) return;
+    const cvId = pendingDelete?.cv.id;
+    setPendingDelete(null);
+    if (!cvId) return;
+    queueMicrotask(() => {
+      rowMenuTriggerRefs.current.get(cvId)?.focus();
+    });
+  };
+
   const confirmDelete = async () => {
     if (!pendingDelete || deleting) return;
     const { cv } = pendingDelete;
@@ -446,6 +475,13 @@ export default function PrimaryCvLibrarySection({
                     url={cv.url}
                     disabled={rowBusy}
                     onDelete={() => requestDelete(cv)}
+                    triggerRef={(node) => {
+                      if (node) {
+                        rowMenuTriggerRefs.current.set(cv.id, node);
+                      } else {
+                        rowMenuTriggerRefs.current.delete(cv.id);
+                      }
+                    }}
                   />
                 </div>
                 {confirmingThis && pendingDelete ? (
@@ -469,10 +505,11 @@ export default function PrimaryCvLibrarySection({
                     ) : null}
                     <div className="flex flex-wrap justify-end gap-2">
                       <Button
+                        ref={deleteCancelRef}
                         type="button"
                         variant="secondary"
                         disabled={deleting}
-                        onClick={() => setPendingDelete(null)}
+                        onClick={cancelPendingDelete}
                       >
                         Cancel
                       </Button>

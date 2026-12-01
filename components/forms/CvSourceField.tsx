@@ -335,83 +335,79 @@ export default function CvSourceField({
               </p>
             ) : null}
 
-            <label className={radioClass}>
-              <input
-                type="radio"
-                name="application-cv-source"
-                className="mt-1 h-4 w-4 border-[var(--ink)]/30 text-[var(--ink)] focus:ring-[var(--ink)]"
-                checked={mode === "primary"}
-                disabled={sourceLocked || (!hasPrimaryCvs && !canManageLibrary)}
-                onChange={() => onSwitchToPrimary()}
-              />
-              <span className="min-w-0 flex-1 space-y-2">
-                <span className="block text-sm font-medium text-[var(--ink)]">
-                  Use library résumé
-                </span>
-                {lockCvSourceWhileLoading ? null : !hasPrimaryCvs ? (
-                  <div className="space-y-2">
+            <div className="space-y-2">
+              <label className={radioClass}>
+                <input
+                  type="radio"
+                  name="application-cv-source"
+                  className="mt-1 h-4 w-4 border-[var(--ink)]/30 text-[var(--ink)] focus:ring-[var(--ink)]"
+                  checked={mode === "primary"}
+                  disabled={sourceLocked || (!hasPrimaryCvs && !canManageLibrary)}
+                  onChange={() => onSwitchToPrimary()}
+                />
+                <span className="min-w-0 flex-1 space-y-2">
+                  <span className="block text-sm font-medium text-[var(--ink)]">
+                    Use library résumé
+                  </span>
+                  {lockCvSourceWhileLoading ? null : !hasPrimaryCvs ? (
                     <p className="text-sm leading-5 text-[var(--ink)]/80">
                       No résumés in your library yet.
                     </p>
-                    {canManageLibrary ? (
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        disabled={disabled}
-                        onClick={() => setLibraryModalOpen(true)}
-                      >
-                        Manage library
-                      </Button>
-                    ) : null}
-                  </div>
-                ) : mode === "primary" && activeCvFilename ? (
-                  <div className="space-y-2">
+                  ) : mode === "primary" && activeCvFilename ? (
                     <CvFilenamePreview
                       name={activeCvFilename}
                       previewUrl={activeCvPreviewUrl}
                     />
-                    {canManageLibrary ? (
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        disabled={disabled}
-                        onClick={() => setLibraryModalOpen(true)}
-                      >
-                        Manage library
-                      </Button>
-                    ) : null}
-                  </div>
-                ) : null}
-              </span>
-            </label>
-
-            <label className={radioClass}>
-              <input
-                type="radio"
-                name="application-cv-source"
-                className="mt-1 h-4 w-4 border-[var(--ink)]/30 text-[var(--ink)] focus:ring-[var(--ink)]"
-                checked={mode === "tailored"}
-                disabled={sourceLocked}
-                onChange={selectTailored}
-              />
-              <span className="min-w-0 flex-1 space-y-2">
-                <span className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-medium text-[var(--ink)]">
-                    Upload one for this role
-                  </span>
-                  <span
-                    className="rounded-md bg-[var(--paper)] px-1.5 py-0.5 text-xs font-semibold tracking-wide text-[var(--ink)]"
-                    title="Pro plan — per-role uploads are a paid unlock"
+                  ) : null}
+                </span>
+              </label>
+              {canManageLibrary &&
+              !lockCvSourceWhileLoading &&
+              (!hasPrimaryCvs || (mode === "primary" && activeCvFilename)) ? (
+                <div className="ml-6">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={disabled}
+                    onClick={() => setLibraryModalOpen(true)}
                   >
-                    Pro
+                    Manage library
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="space-y-2">
+              <label className={radioClass}>
+                <input
+                  type="radio"
+                  name="application-cv-source"
+                  className="mt-1 h-4 w-4 border-[var(--ink)]/30 text-[var(--ink)] focus:ring-[var(--ink)]"
+                  checked={mode === "tailored"}
+                  disabled={sourceLocked}
+                  onChange={selectTailored}
+                />
+                <span className="min-w-0 flex-1 space-y-2">
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-medium text-[var(--ink)]">
+                      Upload one for this role
+                    </span>
+                    <span
+                      className="rounded-md bg-[var(--paper)] px-1.5 py-0.5 text-xs font-semibold tracking-wide text-[var(--ink)]"
+                      title="Pro plan — per-role uploads are a paid unlock"
+                    >
+                      Pro
+                    </span>
+                  </span>
+                  <span className="block text-sm leading-5 text-[var(--ink)]/80">
+                    Replaces the library résumé on this application only.
                   </span>
                 </span>
-                <span className="block text-sm leading-5 text-[var(--ink)]/80">
-                  Replaces the library résumé on this application only.
-                </span>
-                {mode === "tailored" ? tailoredPicker : null}
-              </span>
-            </label>
+              </label>
+              {mode === "tailored" ? (
+                <div className="ml-6">{tailoredPicker}</div>
+              ) : null}
+            </div>
 
             {error ? (
               <p
@@ -565,49 +561,50 @@ export default function CvSourceField({
               Loading your résumé library…
             </p>
           )}
-          <label
-            className={`flex items-start gap-2.5 ${
-              sourceLocked
-                ? "cursor-not-allowed opacity-60"
-                : "cursor-pointer"
-            }`}
-          >
-            <input
-              type="radio"
-              name="cvSource"
-              className="mt-1 h-4 w-4 border-[var(--ink)]/30 text-[var(--ink)] focus:ring-[var(--ink)]"
-              checked={mode === "primary"}
-              disabled={sourceLocked || !hasPrimaryCvs}
-              onChange={() => onSwitchToPrimary()}
-            />
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium text-[var(--ink)]">
-                {isEdit && currentType === "tailored"
-                  ? "Replace with a library résumé"
-                  : isEdit && currentType === "primary"
-                    ? "Use a different library résumé"
-                    : "Use a library résumé"}
-              </span>
-              {!hasPrimaryCvs && !primaryCvsLoading && (
-                <span className="mt-0.5 block text-xs text-[var(--muted)]">
-                  No library résumés yet.
-                  {canManageLibrary ? (
-                    <>
-                      {" "}
-                      <button
-                        type="button"
-                        onClick={() => setLibraryModalOpen(true)}
-                        disabled={disabled}
-                        className="font-medium text-[var(--ink)] hover:opacity-80 disabled:opacity-50"
-                      >
-                        Upload one to your library
-                      </button>
-                    </>
-                  ) : null}
+          <div className="space-y-2">
+            <label
+              className={`flex items-start gap-2.5 ${
+                sourceLocked
+                  ? "cursor-not-allowed opacity-60"
+                  : "cursor-pointer"
+              }`}
+            >
+              <input
+                type="radio"
+                name="cvSource"
+                className="mt-1 h-4 w-4 border-[var(--ink)]/30 text-[var(--ink)] focus:ring-[var(--ink)]"
+                checked={mode === "primary"}
+                disabled={sourceLocked || !hasPrimaryCvs}
+                onChange={() => onSwitchToPrimary()}
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium text-[var(--ink)]">
+                  {isEdit && currentType === "tailored"
+                    ? "Replace with a library résumé"
+                    : isEdit && currentType === "primary"
+                      ? "Use a different library résumé"
+                      : "Use a library résumé"}
                 </span>
-              )}
-            </span>
-          </label>
+                {!hasPrimaryCvs && !primaryCvsLoading ? (
+                  <span className="mt-0.5 block text-xs text-[var(--muted)]">
+                    No library résumés yet.
+                  </span>
+                ) : null}
+              </span>
+            </label>
+            {!hasPrimaryCvs && !primaryCvsLoading && canManageLibrary ? (
+              <div className="ml-6">
+                <button
+                  type="button"
+                  onClick={() => setLibraryModalOpen(true)}
+                  disabled={disabled}
+                  className="text-sm font-medium text-[var(--ink)] hover:opacity-80 disabled:opacity-50"
+                >
+                  Upload one to your library
+                </button>
+              </div>
+            ) : null}
+          </div>
 
           {mode === "primary" && (
             <div className="ml-6 space-y-2">

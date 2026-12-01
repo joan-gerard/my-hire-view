@@ -117,6 +117,8 @@ function ReadOnlyValue({
           </p>
         ) : null}
         <p
+          id={id}
+          tabIndex={-1}
           className={`text-sm text-[var(--muted)] ${
             alwaysShown
               ? `${displayValueClass} ${alwaysShownValueClass}`
@@ -143,6 +145,8 @@ function ReadOnlyValue({
       ) : null}
       <div
         id={id}
+        role="group"
+        tabIndex={-1}
         className={`${displayValueClass} ${
           omitted
             ? "bg-[var(--paper)] text-[var(--muted)] ring-[var(--ink)]/10 line-through decoration-[var(--muted)]/70"
