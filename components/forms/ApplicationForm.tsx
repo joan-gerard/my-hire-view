@@ -2099,7 +2099,6 @@ export default function ApplicationForm({
         </div>
       ) : null}
       <CandidateFieldsSection
-        layout="rows"
         values={candidateValues}
         include={include}
         onIncludeChange={handleCandidateIncludeChange}

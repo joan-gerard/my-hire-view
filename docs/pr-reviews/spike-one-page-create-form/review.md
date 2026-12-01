@@ -495,7 +495,7 @@ These comments do not need a fix on this spike.
 
 **I01 — Saved-identity helper drops profile fields.** The helper would drop contact and show/hide fields if something called it. Nothing in the app calls it, so no profile data is dropped.
 
-**I02 — Unused stacked layout for About you.** The only screen that uses this section asks for the row layout. The other layout is unused code. People never see it.
+**I02 — Unused stacked layout for About you.** The only screen that used this section asked for the row layout; the stack branch was dead. **Fixed:** removed the `layout` prop and the stack branch so only the one-page row layout remains.
 
 **I03 — Email check is copied in two files.** The two checks match. Combining them is tidy and does not change what is accepted.
 

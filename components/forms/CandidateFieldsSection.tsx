@@ -2,10 +2,8 @@
 
 import {
   ApplicationFormFieldRow,
-  FieldLabelTip,
   PROFILE_EMPTY_TIP,
   PROFILE_INITIAL_DATA_TIP,
-  RequiredFieldMark,
 } from "@/components/forms/ApplicationFormSinglePageLayout";
 import VisibilityToggle from "@/components/forms/VisibilityToggle";
 import Link from "next/link";
@@ -24,11 +22,6 @@ export interface CandidateFieldsSectionProps {
   values: Record<CandidateFieldKey, string>;
   include: Record<CandidateFieldKey, boolean>;
   onIncludeChange: (field: CandidateFieldKey, included: boolean) => void;
-  /**
-   * `rows` puts each label on the left and the control on the right.
-   * Used on the one-page create/edit form.
-   */
-  layout?: "stack" | "rows";
   /** Rendered after names and before location / links (e.g. Picture). */
   afterNames?: ReactNode;
   /**
@@ -173,15 +166,14 @@ function ReadOnlyValue({
 
 /**
  * Profile-owned identity for an application (read-only on create/edit).
- * Names first (always shown when present), then optional `afterNames`
- * (e.g. Picture), then Email / Phone / Location / LinkedIn / Portfolio
- * with show/hide. Change values on Profile.
+ * One-page row layout: names first (always shown when present), then optional
+ * `afterNames` (e.g. Picture), then Email / Phone / Location / LinkedIn /
+ * Portfolio with show/hide. Change values on Profile.
  */
 export default function CandidateFieldsSection({
   values,
   include,
   onIncludeChange,
-  layout = "stack",
   afterNames,
   markNamesRequired = true,
 }: CandidateFieldsSectionProps) {
@@ -195,86 +187,17 @@ export default function CandidateFieldsSection({
   const firstNameTip = tipFor("first_name");
   const lastNameTip = tipFor("last_name");
 
-  if (layout === "rows") {
-    return (
-      <>
-        <ApplicationFormFieldRow
-          id="application-row-first_name"
-          label="First name"
-          labelFor="application-first-name"
-          tip={firstNameTip.tip}
-          tipTone={firstNameTip.tone}
-          align="field"
-          required={markNamesRequired}
-        >
-          <ReadOnlyValue
-            id="application-first-name"
-            label="First name"
-            value={values.first_name}
-            included
-            showOuterLabel={false}
-            canToggle={false}
-            alwaysShown
-          />
-        </ApplicationFormFieldRow>
-        <ApplicationFormFieldRow
-          id="application-row-last_name"
-          label="Last name"
-          labelFor="application-last-name"
-          tip={lastNameTip.tip}
-          tipTone={lastNameTip.tone}
-          align="field"
-          required={markNamesRequired}
-        >
-          <ReadOnlyValue
-            id="application-last-name"
-            label="Last name"
-            value={values.last_name}
-            included
-            showOuterLabel={false}
-            canToggle={false}
-            alwaysShown
-          />
-        </ApplicationFormFieldRow>
-        {afterNames}
-        {SHARE_FIELDS.map((field) => {
-          const tip = tipFor(field.key);
-          return (
-            <ApplicationFormFieldRow
-              key={field.key}
-              id={`application-row-${field.key}`}
-              label={field.label}
-              labelFor={`application-${field.key}`}
-              tip={tip.tip}
-              tipTone={tip.tone}
-              align="field"
-            >
-              <ReadOnlyValue
-                id={`application-${field.key}`}
-                label={field.label}
-                value={values[field.key] ?? ""}
-                included={include[field.key] ?? false}
-                showOuterLabel={false}
-                canToggle
-                onIncludeChange={(included) =>
-                  onIncludeChange(field.key, included)
-                }
-              />
-            </ApplicationFormFieldRow>
-          );
-        })}
-      </>
-    );
-  }
-
   return (
-    <div className="space-y-3">
-      <div className="space-y-1">
-        <p className="flex items-center gap-1.5 text-sm font-medium leading-[18px] text-[var(--ink)]">
-          <FieldLabelTip tip={firstNameTip.tip} tone={firstNameTip.tone} />
-          First name
-          {markNamesRequired ? <RequiredFieldMark /> : null}
-        </p>
+    <>
+      <ApplicationFormFieldRow
+        id="application-row-first_name"
+        label="First name"
+        labelFor="application-first-name"
+        tip={firstNameTip.tip}
+        tipTone={firstNameTip.tone}
+        align="field"
+        required={markNamesRequired}
+      >
         <ReadOnlyValue
           id="application-first-name"
           label="First name"
@@ -284,13 +207,16 @@ export default function CandidateFieldsSection({
           canToggle={false}
           alwaysShown
         />
-      </div>
-      <div className="space-y-1">
-        <p className="flex items-center gap-1.5 text-sm font-medium leading-[18px] text-[var(--ink)]">
-          <FieldLabelTip tip={lastNameTip.tip} tone={lastNameTip.tone} />
-          Last name
-          {markNamesRequired ? <RequiredFieldMark /> : null}
-        </p>
+      </ApplicationFormFieldRow>
+      <ApplicationFormFieldRow
+        id="application-row-last_name"
+        label="Last name"
+        labelFor="application-last-name"
+        tip={lastNameTip.tip}
+        tipTone={lastNameTip.tone}
+        align="field"
+        required={markNamesRequired}
+      >
         <ReadOnlyValue
           id="application-last-name"
           label="Last name"
@@ -300,16 +226,20 @@ export default function CandidateFieldsSection({
           canToggle={false}
           alwaysShown
         />
-      </div>
+      </ApplicationFormFieldRow>
       {afterNames}
       {SHARE_FIELDS.map((field) => {
         const tip = tipFor(field.key);
         return (
-          <div key={field.key} className="space-y-1">
-            <p className="flex items-center gap-1.5 text-sm font-medium leading-[18px] text-[var(--ink)]">
-              <FieldLabelTip tip={tip.tip} tone={tip.tone} />
-              {field.label}
-            </p>
+          <ApplicationFormFieldRow
+            key={field.key}
+            id={`application-row-${field.key}`}
+            label={field.label}
+            labelFor={`application-${field.key}`}
+            tip={tip.tip}
+            tipTone={tip.tone}
+            align="field"
+          >
             <ReadOnlyValue
               id={`application-${field.key}`}
               label={field.label}
@@ -321,9 +251,9 @@ export default function CandidateFieldsSection({
                 onIncludeChange(field.key, included)
               }
             />
-          </div>
+          </ApplicationFormFieldRow>
         );
       })}
-    </div>
+    </>
   );
 }
