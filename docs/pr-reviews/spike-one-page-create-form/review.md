@@ -432,7 +432,7 @@ Hide the file input from assistive technology and keep the visible button.
 ### V26 — Publish is a different shape from Save and Preview
 
 **Severity:** Low. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 Save and Preview use the rounded button shape. Publish does not set a shape, so it uses the pill shape that primary buttons get by default.
 
@@ -440,16 +440,20 @@ If we leave it, the three actions in one bar do not match.
 
 Give Publish the same rounded shape as the other two.
 
+**Fix:** Publish in the create/draft footer uses `shape="rounded"`, matching Save and Preview.
+
 ### V27 — A phone number with no digits is a dead call link
 
 **Severity:** Low. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 A phone value is turned into a `tel:` link by stripping everything that is not a digit or a plus sign. A value such as “N/A” becomes a link with no number.
 
 If we leave it, the public page shows a call link that goes nowhere.
 
 Show a call link only when a digit remains. Otherwise show the text as plain text.
+
+**Fix:** The public header builds a `tel:` href only when at least one digit remains after stripping. Values like “N/A” show as plain text.
 
 ---
 

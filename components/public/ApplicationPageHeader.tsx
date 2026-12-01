@@ -52,6 +52,13 @@ function nonEmpty(value: string | null | undefined): value is string {
   return value != null && String(value).trim() !== "";
 }
 
+/** Digits (and optional leading +) for `tel:` — null when nothing dialable remains. */
+function phoneTelHref(value: string): string | null {
+  const dial = value.trim().replace(/[^\d+]/g, "");
+  if (!/\d/.test(dial)) return null;
+  return `tel:${dial}`;
+}
+
 /**
  * Header for the public application page (/view/[publicId]/[slug]). Shows company, role,
  * and an optional candidate block (name, contact, portfolio/LinkedIn) only
@@ -82,7 +89,9 @@ export default function ApplicationPageHeader({
   const displayName = [firstName, lastName].filter(nonEmpty).join(" ").trim();
   const hasLocation = nonEmpty(location);
   const hasEmail = nonEmpty(email);
-  const hasPhone = nonEmpty(phone);
+  const phoneDisplay = nonEmpty(phone) ? phone.trim() : "";
+  const phoneTel = phoneDisplay ? phoneTelHref(phoneDisplay) : null;
+  const hasPhone = Boolean(phoneDisplay);
   const hasContact = hasLocation || hasEmail || hasPhone;
   const hasPortfolio = nonEmpty(portfolioUrl);
   const hasLinkedIn = nonEmpty(linkedinUrl);
@@ -174,12 +183,16 @@ export default function ApplicationPageHeader({
                   ) : null}
                   {hasPhone ? (
                     <p>
-                      <a
-                        href={`tel:${phone!.trim().replace(/[^\d+]/g, "")}`}
-                        className="underline decoration-[var(--ink)]/25 underline-offset-2 hover:decoration-[var(--ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
-                      >
-                        {phone!.trim()}
-                      </a>
+                      {phoneTel ? (
+                        <a
+                          href={phoneTel}
+                          className="underline decoration-[var(--ink)]/25 underline-offset-2 hover:decoration-[var(--ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
+                        >
+                          {phoneDisplay}
+                        </a>
+                      ) : (
+                        phoneDisplay
+                      )}
                     </p>
                   ) : null}
                 </div>

@@ -120,6 +120,7 @@ export default function ApplicationFormActions({
             <Button
               type="button"
               variant="primary"
+              shape="rounded"
               loading={publishLoading}
               loadingLabel="Publishing…"
               disabled={busy || !canPublish}
