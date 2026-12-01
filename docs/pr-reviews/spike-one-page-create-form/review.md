@@ -142,13 +142,15 @@ Judge those two switches against the defaults the form was given, or ignore them
 ### V07 — The profile nudge never appears once a profile exists
 
 **Severity:** Low. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 The banner that asks for location, links, or a picture also requires “no email” and “no phone.” Signed-in people always have a sign-in email, so that “no email” check never passes. The banner only appears when there is no profile row at all.
 
 If we leave it, someone with a saved profile and no location, links, or picture never sees the prompt the banner was written for.
 
 Drop the email and phone checks. Base the email check on the profile email only if we still want one.
+
+**Fix:** The create-page nudge no longer requires empty email or phone. With a saved profile, it shows when location, LinkedIn, portfolio, and picture are all still empty — matching the banner copy.
 
 ---
 

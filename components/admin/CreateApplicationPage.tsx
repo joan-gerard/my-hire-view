@@ -250,14 +250,14 @@ export default function CreateApplicationPage() {
 
   const hasSavedProfile = Boolean(profile);
   const resolvedEmail = resolveApplicationContactEmail(profile, accountEmail);
+  // Nudge is for location / links / picture only. Do not gate on email or
+  // phone — signed-in users always have a contact email via account fallback.
   const profileNeedsOptionalFields =
     hasSavedProfile &&
     !profile?.location?.trim() &&
     !profile?.portfolio_url?.trim() &&
     !profile?.linkedin_url?.trim() &&
-    !profile?.profile_picture_url?.trim() &&
-    !resolvedEmail &&
-    !profile?.phone?.trim();
+    !profile?.profile_picture_url?.trim();
   const showProfileNudge =
     !profileLoading && (!hasSavedProfile || profileNeedsOptionalFields);
   const draftStorageKey = authUserId
