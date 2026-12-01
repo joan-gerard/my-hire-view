@@ -81,7 +81,7 @@ Behavior reference: [APPLICATION_FORM_WORKFLOW.md](../product/APPLICATION_FORM_W
 - [ ] Selecting **Upload one for this role** switches mode only (shows **No file chosen** / **Choose a PDF**); the PDF dialog opens only from **Choose a PDF** or **Manage**, not from the radio
 - [ ] **Manage library** / **Choose a PDF** (or **Manage**) open the existing modals
 - [ ] Chosen source tip is green; the other is grey
-- [ ] Once a file is chosen: a bottom **Recruiters download it as** row (like Your application link) shows generated `{First}-{Last}-{Slug}.pdf` (muted `First-Last` / `Company-Role` placeholders until real values exist); **Original name** switch uses the PDF filename instead
+- [ ] Once a file is chosen: a bottom **Recruiters download it as** row (like Your application link) shows generated `{First}-{Last}-{Slug}.pdf` (muted `First` / `Last` / `Company-Role` placeholders until real values exist; a first name alone still shows `Last`); **Original name** switch uses the PDF filename instead
 - [ ] While the library is loading, library / tailored choices stay disabled (create only); unlock within ~12s if the request hangs
 - [ ] **YouTube** tip is grey until a usable (embeddable) URL is confirmed, then green; empty YouTube does **not** block draft Save; invalid URL still blocks Save if entered
 - [ ] Pasting a valid public/unlisted URL shows a playable full-width preview (thumbnail → play) + title; private / embedding-disabled shows an error; a one-line note says unlisted videos work

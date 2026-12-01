@@ -11,7 +11,8 @@ interface ApplicationPageContentProps {
   publicId: string;
   slug: string;
   application: PublicApplication;
-  refetchApplication: () => Promise<void>;
+  /** When omitted, a missing résumé does not offer Try again. */
+  refetchApplication?: () => Promise<void>;
   isVideoModalOpen: boolean;
   onCloseVideoModal: () => void;
   /** When false, skip ViewTracker (owner draft preview — F16-050). Default true. */

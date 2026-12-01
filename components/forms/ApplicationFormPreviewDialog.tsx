@@ -12,6 +12,8 @@ export type ApplicationFormPreviewDialogProps = {
   application: PublicApplication;
   publicId: string;
   slug: string;
+  /** Re-check a missing saved résumé. Omitted on create, where there is no file yet. */
+  onRetryCv?: () => Promise<void>;
 };
 
 /**
@@ -25,6 +27,7 @@ export default function ApplicationFormPreviewDialog({
   application,
   publicId,
   slug,
+  onRetryCv,
 }: ApplicationFormPreviewDialogProps) {
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
 
@@ -49,43 +52,45 @@ export default function ApplicationFormPreviewDialog({
         }
       }}
     >
-      <div className="flex min-h-0 flex-col bg-[var(--white)]">
-        <ApplicationPageHeader
-          company={application.company}
-          role={application.role}
-          firstName={application.first_name}
-          lastName={application.last_name}
-          location={application.location}
-          email={application.email}
-          phone={application.phone}
-          portfolioUrl={application.portfolio_url}
-          linkedinUrl={application.linkedin_url}
-          profileImageUrl={application.profile_picture_url?.trim() || undefined}
-          onWatchVideo={
-            application.video_url?.trim()
-              ? () => setIsVideoModalOpen(true)
-              : undefined
-          }
-          cvUrl={application.cv_url}
-          publicId={publicId || undefined}
-          slug={slug || undefined}
-          cvFilename={application.cv_filename}
-          useOriginalCvFilename={application.use_original_cv_filename}
-        />
-        <div className="mx-auto w-full max-w-6xl flex-1 px-0">
-          <ApplicationPageContent
-            publicId={publicId || "preview"}
-            slug={slug || "preview"}
-            application={application}
-            refetchApplication={async () => {
-              /* Form preview — no server refetch. */
-            }}
-            isVideoModalOpen={isVideoModalOpen}
-            onCloseVideoModal={() => setIsVideoModalOpen(false)}
-            trackViews={false}
+      {open ? (
+        <div className="flex min-h-0 flex-col bg-[var(--white)]">
+          <ApplicationPageHeader
+            company={application.company}
+            role={application.role}
+            firstName={application.first_name}
+            lastName={application.last_name}
+            location={application.location}
+            email={application.email}
+            phone={application.phone}
+            portfolioUrl={application.portfolio_url}
+            linkedinUrl={application.linkedin_url}
+            profileImageUrl={
+              application.profile_picture_url?.trim() || undefined
+            }
+            onWatchVideo={
+              application.video_url?.trim()
+                ? () => setIsVideoModalOpen(true)
+                : undefined
+            }
+            cvUrl={application.cv_url}
+            publicId={publicId || undefined}
+            slug={slug || undefined}
+            cvFilename={application.cv_filename}
+            useOriginalCvFilename={application.use_original_cv_filename}
           />
+          <div className="mx-auto w-full max-w-6xl flex-1 px-0">
+            <ApplicationPageContent
+              publicId={publicId || "preview"}
+              slug={slug || "preview"}
+              application={application}
+              refetchApplication={onRetryCv}
+              isVideoModalOpen={isVideoModalOpen}
+              onCloseVideoModal={() => setIsVideoModalOpen(false)}
+              trackViews={false}
+            />
+          </div>
         </div>
-      </div>
+      ) : null}
     </AdminModal>
   );
 }

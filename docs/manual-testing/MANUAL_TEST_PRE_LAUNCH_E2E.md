@@ -339,7 +339,7 @@ Header nav still says **Profile**. Page title is **Account settings** with tabs:
 
 - [ ] **Your résumé** has one **File** row: **Use library résumé** / **Upload one for this role**. Filenames truncate with ellipsis + **Preview**. **Manage library** opens the **Résumé library** modal (bordered rows, radio + usage count + ⋯ View/Delete, upload). Role upload uses **Choose a PDF** / **Manage**
 - [ ] Selecting a radio in the library modal sets that primary on the form; **Upload one for this role** does not auto-open a dialog — tailored **Choose a PDF** / **Manage** opens its own modal
-- [ ] Once a file is chosen, a bottom **Recruiters download it as** row names the generated `{First}-{Last}-{Slug}.pdf` (muted `First-Last` / `Company-Role` placeholders until real values exist); **Original name** switches to the PDF filename
+- [ ] Once a file is chosen, a bottom **Recruiters download it as** row names the generated `{First}-{Last}-{Slug}.pdf` (muted `First` / `Last` / `Company-Role` placeholders until real values exist; a first name alone still shows `Last`); **Original name** switches to the PDF filename
 - [ ] There is no separate **Download name for recruiters** heading block on create or edit
 
 ### Create Role, preview, and edit notes

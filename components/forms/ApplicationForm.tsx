@@ -529,6 +529,11 @@ export default function ApplicationForm({
   selectedPrimaryIdRef.current = selectedPrimaryId;
   const [switchToPrimaryConfirmOpen, setSwitchToPrimaryConfirmOpen] =
     useState(false);
+  /**
+   * Library pick waiting on the replace-tailored confirm. Null means the
+   * radio switch (use the first library résumé, or switch with none).
+   */
+  const pendingPrimarySwitchIdRef = useRef<string | null>(null);
   /** YouTube URL format + oEmbed embeddability (private / blocked embeds fail). */
   const [videoStatus, setVideoStatus] = useState<YouTubeFieldStatus>(() => {
     const initial = (initialData?.video_url ?? "").trim();
@@ -2106,6 +2111,46 @@ export default function ApplicationForm({
     </>
   );
 
+  const leavingSavedTailored =
+    cvMode === "tailored" && hadTailoredCvOnLoad && !cvPendingFile;
+
+  const commitPrimarySelection = (primaryId: string | null) => {
+    const resolved = primaryId
+      ? (primaryCvs.find((cv) => cv.id === primaryId) ?? null)
+      : (primaryCvs[0] ?? null);
+    if (primaryId && !resolved) return;
+    cvModeUserChosenRef.current = true;
+    setCvMode("primary");
+    clearPendingCvSelection();
+    if (resolved) {
+      setSelectedPrimaryId(resolved.id);
+      setFormData((prev) => ({
+        ...prev,
+        cv_url: resolved.url,
+        cv_filename: resolved.filename,
+        primary_cv_id: resolved.id,
+        cv_type: "primary",
+      }));
+    } else {
+      setSelectedPrimaryId(null);
+      setFormData((prev) => ({
+        ...prev,
+        primary_cv_id: null,
+        cv_type: "primary",
+      }));
+    }
+    setErrors((prev) => ({ ...prev, cv_url: undefined }));
+  };
+
+  const requestPrimarySelection = (primaryId: string | null) => {
+    if (leavingSavedTailored) {
+      pendingPrimarySwitchIdRef.current = primaryId;
+      setSwitchToPrimaryConfirmOpen(true);
+      return;
+    }
+    commitPrimarySelection(primaryId);
+  };
+
   const materialsStep = (
     <>
       <CvSourceField
@@ -2123,20 +2168,7 @@ export default function ApplicationForm({
         pendingFile={cvPendingFile}
         error={errors.cv_url}
         onSelectPrimary={(primaryId) => {
-          const primary = primaryCvs.find((m) => m.id === primaryId);
-          if (!primary) return;
-          cvModeUserChosenRef.current = true;
-          setCvMode("primary");
-          clearPendingCvSelection();
-          setSelectedPrimaryId(primaryId);
-          setFormData((prev) => ({
-            ...prev,
-            cv_url: primary.url,
-            cv_filename: primary.filename,
-            primary_cv_id: primary.id,
-            cv_type: "primary",
-          }));
-          setErrors((prev) => ({ ...prev, cv_url: undefined }));
+          requestPrimarySelection(primaryId);
         }}
         onSwitchToTailored={() => {
           cvModeUserChosenRef.current = true;
@@ -2170,33 +2202,7 @@ export default function ApplicationForm({
           }
         }}
         onSwitchToPrimary={() => {
-          const leavingSavedTailored =
-            cvMode === "tailored" && hadTailoredCvOnLoad && !cvPendingFile;
-          if (leavingSavedTailored) {
-            setSwitchToPrimaryConfirmOpen(true);
-            return;
-          }
-          cvModeUserChosenRef.current = true;
-          setCvMode("primary");
-          clearPendingCvSelection();
-          const first = primaryCvs[0];
-          if (first) {
-            setSelectedPrimaryId(first.id);
-            setFormData((prev) => ({
-              ...prev,
-              cv_url: first.url,
-              cv_filename: first.filename,
-              primary_cv_id: first.id,
-              cv_type: "primary",
-            }));
-          } else {
-            setSelectedPrimaryId(null);
-            setFormData((prev) => ({
-              ...prev,
-              primary_cv_id: null,
-              cv_type: "primary",
-            }));
-          }
+          requestPrimarySelection(null);
         }}
         onPendingFileChange={async (file) => {
           const gen = ++cvPendingFileGenRef.current;
@@ -2300,22 +2306,14 @@ export default function ApplicationForm({
         switchToPrimaryConfirmOpen={switchToPrimaryConfirmOpen}
         onConfirmSwitchToPrimary={() => {
           setSwitchToPrimaryConfirmOpen(false);
-          cvModeUserChosenRef.current = true;
-          setCvMode("primary");
-          clearPendingCvSelection();
-          const first = primaryCvs[0];
-          if (first) {
-            setSelectedPrimaryId(first.id);
-            setFormData((prev) => ({
-              ...prev,
-              cv_url: first.url,
-              cv_filename: first.filename,
-              primary_cv_id: first.id,
-              cv_type: "primary",
-            }));
-          }
+          const pendingId = pendingPrimarySwitchIdRef.current;
+          pendingPrimarySwitchIdRef.current = null;
+          commitPrimarySelection(pendingId);
         }}
-        onCancelSwitchToPrimary={() => setSwitchToPrimaryConfirmOpen(false)}
+        onCancelSwitchToPrimary={() => {
+          pendingPrimarySwitchIdRef.current = null;
+          setSwitchToPrimaryConfirmOpen(false);
+        }}
         slug={formData.slug}
         firstName={formData.first_name}
         lastName={formData.last_name}
@@ -2798,6 +2796,13 @@ export default function ApplicationForm({
         application={previewApplication}
         publicId={trimmedPublicId}
         slug={trimmedSlug}
+        onRetryCv={
+          onRetryCvCheck
+            ? async () => {
+                await onRetryCvCheck();
+              }
+            : undefined
+        }
       />
 
       {leaveDialog}

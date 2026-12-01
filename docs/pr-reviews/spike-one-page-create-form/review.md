@@ -159,7 +159,7 @@ Drop the email and phone checks. Base the email check on the profile email only 
 ### V08 — Choosing a library résumé can skip the replace warning
 
 **Severity:** Medium. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 Switching from “upload one for this role” to “use a library résumé” asks before replacing a saved tailored file. Picking a résumé inside Manage library does not. It changes the source immediately. That path is open when Manage library is available before the switch, including when the library is empty and the person uploads and then selects a file.
 
@@ -167,10 +167,27 @@ If we leave it, saving later can delete that application’s tailored file witho
 
 Run the same confirmation before a library selection changes the source away from a saved tailored résumé.
 
+**Clarification:** This is about **edit**, when the application already has a **saved tailored PDF** (uploaded for this role and stored). Changing the source to a library résumé and then saving **deletes that tailored file from storage**. The library itself is untouched. The product already warns for that loss — but only on one path.
+
+**Two paths:**
+
+1. **Radio switch** — person clicks **Use library résumé**. The form asks: replace the tailored résumé? Confirm or keep tailored. That path is fine.
+2. **Manage library** — person opens **Manage library**, picks (or uploads then picks) a library file. The form switches to library mode **with no ask**. That is the hole.
+
+**When Manage library is reachable without the radio ask:** On the one-page form, if the library is **empty**, **Manage library** shows under **Use library résumé** even while **Upload one for this role** is still selected. So the person never hits the radio confirm. If the library already has files, **Manage library** only shows after they are already on library mode (after the radio confirm), so that case is covered.
+
+**Example:** Edit an application that uses a tailored PDF. Library is empty. Stay on **Upload one for this role**. Open **Manage library**, upload a résumé, select it. The form flips to library mode with no warning. Save later removes the tailored PDF from storage. The person was never told.
+
+**Who it hits:** People editing an application that already has a saved tailored file, who change source through **Manage library** (especially with an empty library). New applications and apps that only ever used a library résumé are fine. Switching with the radio is fine.
+
+**Suggested fix (unchanged):** Before a library pick changes the source away from a saved tailored résumé, run the same replace confirmation the radio switch already uses.
+
+**Fix:** A library pick that would leave a saved tailored PDF now uses the same replace confirmation as the radio. Confirm applies that chosen résumé. Cancel stays on the tailored file. The library window closes first so the confirm is not hidden behind it.
+
 ### V09 — Delete warning says “Résumé missing”; the dashboard says “CV missing”
 
 **Severity:** Low. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 The delete confirmation tells the person that affected applications will show “Résumé missing.” The badge on the dashboard still says “CV missing.” A later copy pass already lists the dashboard wording as unfinished.
 
@@ -178,10 +195,12 @@ If we leave it, the warning names a label the person will not see.
 
 Use “CV missing” in the warning until the dashboard label changes, or change both together.
 
+**Fix:** Delete confirm and the after-delete note now say “CV missing”, matching the dashboard badge. The badge itself is unchanged.
+
 ### V10 — A missing file still says the saved PDF is in use
 
 **Severity:** Low. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 When a saved résumé is gone from storage, the status line still says “Using the saved PDF for this role.” A warning under it says the file is not in storage.
 
@@ -189,10 +208,12 @@ If we leave it, the two lines disagree. Someone can think the file is fine.
 
 Show a different status, or none, when the saved file is confirmed missing.
 
+**Fix:** When the saved file is confirmed missing, the status line says “Saved PDF is not in storage.” A file that is still there still says it is in use.
+
 ### V11 — Preview loads the résumé file while the window is closed
 
 **Severity:** Medium. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 The preview window always builds its contents, including when it is closed. The résumé viewer then loads the PDF as soon as the form opens.
 
@@ -200,10 +221,12 @@ If we leave it, every create and edit pays for a PDF load the person has not ask
 
 Build the preview body only while the window is open.
 
+**Fix:** The preview body, including the résumé viewer, mounts only while Preview is open.
+
 ### V12 — Try again in preview does nothing
 
 **Severity:** Low. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 If the saved résumé is missing, the preview offers Try again. That action is an empty function. Nothing reloads.
 
@@ -211,10 +234,12 @@ If we leave it, Try again looks broken.
 
 Hide Try again in this preview, or make it re-check the file.
 
+**Fix:** On edit, Preview **Try again** runs the same storage re-check as the form. Create has no saved file to re-check, so that button is hidden there. A missing-file message with no re-check also hides **Try again** instead of showing a button that does nothing.
+
 ### V13 — The download name drops letters outside basic Latin
 
 **Severity:** Medium. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 The generated file name keeps only English letters and digits. Names in Cyrillic, Chinese, Japanese, Korean, and letters such as ø, ł, or đ are stripped. A name with no basic Latin letters disappears from the preview and from the download name.
 
@@ -222,10 +247,12 @@ If we leave it, those candidates get a file name that is not theirs.
 
 Keep letters and digits from any writing system.
 
+**Fix:** The generated download name keeps letters and digits from any writing system. Latin marks that fold to a base letter (é → e) still fold. Letters that do not fold (ø, ł, đ, Cyrillic, CJK) stay.
+
 ### V14 — A first name alone looks like a finished download name
 
 **Severity:** Low. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 The preview is supposed to show a placeholder for a missing part, such as Last. If only a first name is present, the preview uses that name as the whole name and treats the name as complete. The “still incomplete” hint stays off. Example shape: `Joan-Spotify-Software-Engineer.pdf`, with no Last.
 
@@ -233,16 +260,20 @@ If we leave it, a missing last name is easy to miss before publish.
 
 Fill first name and last name separately, and keep the placeholder for whichever one is missing.
 
+**Fix:** The download-name preview fills **First** and **Last** separately. A missing half stays as its placeholder and the name stays incomplete. Example: `Joan-Last-Spotify-Software-Engineer.pdf`. Both names together still look finished. The real download (not the preview) still uses only the name parts that exist.
+
 ### V15 — A newly chosen PDF preview can break while developing
 
 **Severity:** Low. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 The temporary link to a file chosen on this computer is created while the screen is drawing, and cleared when the screen updates. In development, React draws twice on purpose. The second draw can point Preview at a link that was already cleared.
 
 If we leave it, Preview of a just-chosen PDF fails in local development. A normal production visit is much less likely to hit this.
 
 Create and clear that link in one update step, and keep it in state.
+
+**Fix:** The local PDF preview link is created and cleared in one update step and kept in state, so a development double-draw does not point Preview at a cleared link.
 
 ---
 

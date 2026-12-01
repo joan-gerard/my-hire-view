@@ -10,8 +10,14 @@
 /** Soft cap so download attributes stay practical across browsers. */
 const CV_DOWNLOAD_FILENAME_MAX = 180;
 
-/** Shown in the form preview when candidate names are not available yet. */
-export const CV_FILENAME_NAME_PLACEHOLDER = "First-Last";
+/** Shown in the form preview when the first name is missing. */
+export const CV_FILENAME_FIRST_PLACEHOLDER = "First";
+
+/** Shown in the form preview when the last name is missing. */
+export const CV_FILENAME_LAST_PLACEHOLDER = "Last";
+
+/** Shown in the form preview when both candidate names are missing. */
+export const CV_FILENAME_NAME_PLACEHOLDER = `${CV_FILENAME_FIRST_PLACEHOLDER}-${CV_FILENAME_LAST_PLACEHOLDER}`;
 
 /** Shown in the form preview when company/role slug is not available yet. */
 export const CV_FILENAME_SLUG_PLACEHOLDER = "Company-Role";
@@ -31,6 +37,9 @@ export type CvDownloadFilenamePreview = {
 
 /**
  * Normalize free text into Title-Case hyphenated segments safe for filenames.
+ * Keeps letters and digits from any writing system. Latin diacritics that
+ * decompose under NFKD (é → e) are still folded; letters that do not
+ * decompose (ø, ł, đ, Cyrillic, CJK) stay.
  */
 function toFilenameSegment(text: string): string {
   return text
@@ -38,7 +47,7 @@ function toFilenameSegment(text: string): string {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/[^\p{L}\p{N}\s-]/gu, "")
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "")
@@ -73,6 +82,10 @@ function resolveNamePart(
     .map(toFilenameSegment)
     .filter(Boolean)
     .join("-");
+}
+
+function filenameNamePart(value?: string | null): string {
+  return typeof value === "string" ? toFilenameSegment(value) : "";
 }
 
 function resolveSlugPart(slug?: string | null): string {
@@ -115,14 +128,15 @@ export function getCvDownloadFilename(
 export function getCvDownloadFilenamePreview(
   input: CvDownloadFilenameInput,
 ): CvDownloadFilenamePreview {
-  const name = resolveNamePart(input.firstName, input.lastName);
+  const first = filenameNamePart(input.firstName);
+  const last = filenameNamePart(input.lastName);
   const slugPart = resolveSlugPart(input.slug);
-  const hasName = Boolean(name);
   const hasSlug = Boolean(slugPart);
-  const base = `${name || CV_FILENAME_NAME_PLACEHOLDER}-${slugPart || CV_FILENAME_SLUG_PLACEHOLDER}`;
+  const name = `${first || CV_FILENAME_FIRST_PLACEHOLDER}-${last || CV_FILENAME_LAST_PLACEHOLDER}`;
+  const base = `${name}-${slugPart || CV_FILENAME_SLUG_PLACEHOLDER}`;
   return {
     filename: `${clampFilename(base)}.pdf`,
-    isComplete: hasName && hasSlug,
+    isComplete: Boolean(first && last && hasSlug),
   };
 }
 

@@ -14,7 +14,7 @@ import TailoredCvModal from "@/components/forms/TailoredCvModal";
 import { getCvDownloadFilenamePreview } from "@/lib/utils/cv-filename";
 import type { ApplicationCvType } from "@/lib/types/application";
 import type { PrimaryCv } from "@/lib/types/primary-cv";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 function CvFilenamePreview({
   name,
@@ -165,15 +165,26 @@ export default function CvSourceField({
   const tailoredSummary =
     pendingFile?.name ||
     (hasSavedTailored ? currentFilename || "Saved PDF for this role" : null);
-  const pendingPreviewUrl = useMemo(() => {
-    if (!pendingFile) return null;
-    return URL.createObjectURL(pendingFile);
-  }, [pendingFile]);
+  const [pendingPreviewUrl, setPendingPreviewUrl] = useState<string | null>(
+    null,
+  );
   useEffect(() => {
+    if (!pendingFile) {
+      setPendingPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
+      return;
+    }
+    const url = URL.createObjectURL(pendingFile);
+    setPendingPreviewUrl((prev) => {
+      if (prev && prev !== url) URL.revokeObjectURL(prev);
+      return url;
+    });
     return () => {
-      if (pendingPreviewUrl) URL.revokeObjectURL(pendingPreviewUrl);
+      URL.revokeObjectURL(url);
     };
-  }, [pendingPreviewUrl]);
+  }, [pendingFile]);
 
   const activeCvPreviewUrl =
     mode === "primary"
@@ -239,6 +250,15 @@ export default function CvSourceField({
       initialItems={primaryCvsLoading ? undefined : primaryCvs}
       selectedPrimaryId={mode === "primary" ? selectedPrimaryId : null}
       onSelectPrimary={(id) => {
+        const replacingSavedTailored =
+          mode === "tailored" &&
+          isEdit &&
+          currentType === "tailored" &&
+          Boolean(currentUrl.trim()) &&
+          !pendingFile;
+        if (replacingSavedTailored) {
+          setLibraryModalOpen(false);
+        }
         onSelectPrimary(id);
       }}
     />

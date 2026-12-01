@@ -37,6 +37,30 @@ describe("getCvDownloadFilename", () => {
     ).toBe("Jose-Garcia-Volvo-Frontend-Engineer.pdf");
   });
 
+  it("keeps letters and digits from any writing system", () => {
+    expect(
+      getCvDownloadFilename({
+        firstName: "Øystein",
+        lastName: "Łukasz",
+        slug: "acme",
+      }),
+    ).toBe("Øystein-Łukasz-Acme.pdf");
+    expect(
+      getCvDownloadFilename({
+        firstName: "Иван",
+        lastName: "李明",
+        slug: "acme",
+      }),
+    ).toBe("Иван-李明-Acme.pdf");
+    expect(
+      getCvDownloadFilename({
+        firstName: "Đorđe",
+        lastName: "",
+        slug: "",
+      }),
+    ).toBe("Đorđe.pdf");
+  });
+
   it("uses name only when slug is empty (real download, no placeholders)", () => {
     expect(
       getCvDownloadFilename({
@@ -100,6 +124,29 @@ describe("getCvDownloadFilenamePreview", () => {
       }),
     ).toEqual({
       filename: `Joan-Gerard-${CV_FILENAME_SLUG_PLACEHOLDER}.pdf`,
+      isComplete: false,
+    });
+  });
+
+  it("keeps a placeholder for a missing first or last name", () => {
+    expect(
+      getCvDownloadFilenamePreview({
+        firstName: "Joan",
+        lastName: "",
+        slug: "spotify-software-engineer",
+      }),
+    ).toEqual({
+      filename: "Joan-Last-Spotify-Software-Engineer.pdf",
+      isComplete: false,
+    });
+    expect(
+      getCvDownloadFilenamePreview({
+        firstName: "",
+        lastName: "Gerard",
+        slug: "spotify-software-engineer",
+      }),
+    ).toEqual({
+      filename: "First-Gerard-Spotify-Software-Engineer.pdf",
       isComplete: false,
     });
   });

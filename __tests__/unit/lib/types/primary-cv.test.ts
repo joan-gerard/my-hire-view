@@ -65,14 +65,14 @@ describe("primaryCvDeleteConfirmMessage", () => {
     const message = primaryCvDeleteConfirmMessage(0);
     expect(message).toContain("Delete this library résumé?");
     expect(message).toContain("This cannot be undone.");
-    expect(message).not.toContain("Résumé missing");
+    expect(message).not.toContain("CV missing");
   });
 
   it("uses singular wording for one application", () => {
     const message = primaryCvDeleteConfirmMessage(1);
     expect(message.startsWith("1 application currently uses")).toBe(true);
     expect(message).toContain("That application will show");
-    expect(message).toContain("“Résumé missing”");
+    expect(message).toContain("“CV missing”");
     expect(message).toContain("This cannot be undone.");
   });
 
@@ -109,13 +109,13 @@ describe("primaryCvDeletedStillReferencedMessage", () => {
 
   it("uses singular wording for one application", () => {
     expect(primaryCvDeletedStillReferencedMessage(1)).toBe(
-      "Library résumé deleted. 1 application still referenced it and will show “Résumé missing” until updated.",
+      "Library résumé deleted. 1 application still referenced it and will show “CV missing” until updated.",
     );
   });
 
   it("uses plural wording for multiple applications", () => {
     expect(primaryCvDeletedStillReferencedMessage(2)).toBe(
-      "Library résumé deleted. 2 applications still referenced it and will show “Résumé missing” until updated.",
+      "Library résumé deleted. 2 applications still referenced it and will show “CV missing” until updated.",
     );
   });
 
@@ -149,7 +149,7 @@ describe("primaryCvPostDeleteStatusMessage", () => {
         refreshed: true,
       }),
     ).toBe(
-      "Library résumé deleted. 2 applications still referenced it and will show “Résumé missing” until updated.",
+      "Library résumé deleted. 2 applications still referenced it and will show “CV missing” until updated.",
     );
   });
 
@@ -160,7 +160,7 @@ describe("primaryCvPostDeleteStatusMessage", () => {
         refreshed: false,
       }),
     ).toBe(
-      "Library résumé deleted. 1 application still referenced it and will show “Résumé missing” until updated. The library list could not be refreshed — try again.",
+      "Library résumé deleted. 1 application still referenced it and will show “CV missing” until updated. The library list could not be refreshed — try again.",
     );
   });
 });

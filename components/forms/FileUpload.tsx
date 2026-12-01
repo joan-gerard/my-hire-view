@@ -123,12 +123,15 @@ export default function FileUpload({
 
   const showPending = !!pendingFile;
   const showSaved = !showPending && !!value;
+  const savedFileMissing = showSaved && !cvUrlExists;
   const canPreview = showPending && previewUrl;
   const statusLabel = showPending
     ? pendingFile!.name
-    : showSaved
-      ? "Using the saved PDF for this role"
-      : "No file chosen";
+    : savedFileMissing
+      ? "Saved PDF is not in storage"
+      : showSaved
+        ? "Using the saved PDF for this role"
+        : "No file chosen";
 
   return (
     <div>
