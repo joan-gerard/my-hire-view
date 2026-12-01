@@ -195,7 +195,6 @@ export default function CandidateFieldsSection({
         labelFor="application-first-name"
         tip={firstNameTip.tip}
         tipTone={firstNameTip.tone}
-        align="field"
         required={markNamesRequired}
       >
         <ReadOnlyValue
@@ -214,7 +213,6 @@ export default function CandidateFieldsSection({
         labelFor="application-last-name"
         tip={lastNameTip.tip}
         tipTone={lastNameTip.tone}
-        align="field"
         required={markNamesRequired}
       >
         <ReadOnlyValue
@@ -238,7 +236,6 @@ export default function CandidateFieldsSection({
             labelFor={`application-${field.key}`}
             tip={tip.tip}
             tipTone={tip.tone}
-            align="field"
           >
             <ReadOnlyValue
               id={`application-${field.key}`}

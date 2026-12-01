@@ -325,7 +325,6 @@ export default function CvSourceField({
           label="File"
           tip={hasCvSelection ? FIELD_READY_TIP : FIELD_IDLE_TIP}
           tipTone={hasCvSelection ? "ready" : "idle"}
-          align="top"
           hint="Choose one."
         >
           <div className="space-y-3">

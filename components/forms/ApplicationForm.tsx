@@ -2111,7 +2111,6 @@ export default function ApplicationForm({
               hasProfilePicture ? PROFILE_INITIAL_DATA_TIP : PROFILE_EMPTY_TIP
             }
             tipTone={hasProfilePicture ? "ready" : "idle"}
-            align="top"
           >
             <ProfilePictureField
               variant="checklist"
@@ -2625,7 +2624,6 @@ export default function ApplicationForm({
                 id: "application-row-company",
                 label: "Company",
                 labelFor: "application-company",
-                align: "field",
                 required: true,
                 tip: hasCompany ? FIELD_READY_TIP : FIELD_IDLE_TIP,
                 tipTone: hasCompany ? "ready" : "idle",
@@ -2653,7 +2651,6 @@ export default function ApplicationForm({
                 id: "application-row-role",
                 label: "Role",
                 labelFor: "application-role",
-                align: "field",
                 required: true,
                 tip: hasRole ? FIELD_READY_TIP : FIELD_IDLE_TIP,
                 tipTone: hasRole ? "ready" : "idle",
@@ -2688,7 +2685,6 @@ export default function ApplicationForm({
                       type: "field",
                       id: "application-row-slug-order",
                       label: "How the link reads",
-                      align: "field",
                       info: "Choose whether the company or the role comes first.",
                       tip: FIELD_READY_TIP,
                       tipTone: "ready",
@@ -2707,7 +2703,6 @@ export default function ApplicationForm({
                       id: "application-row-ending",
                       label: "Link ending",
                       labelFor: "application-slug",
-                      align: "field",
                       info: "Pre-filled for you. Edit it if you like. Each ending must be unique.",
                       tip: slugReady ? FIELD_READY_TIP : FIELD_IDLE_TIP,
                       tipTone: slugReady ? "ready" : "idle",
@@ -2789,7 +2784,6 @@ export default function ApplicationForm({
                 id: "application-row-pitch",
                 label: "YouTube",
                 labelFor: "application-video",
-                align: "field",
                 required: requiresPublishCompleteSet,
                 hint: "A YouTube video they can watch on the page.",
                 tip: hasValidVideo ? FIELD_READY_TIP : FIELD_IDLE_TIP,

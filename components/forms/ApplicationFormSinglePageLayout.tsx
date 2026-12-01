@@ -89,11 +89,6 @@ export type ApplicationFormPageRow =
       label: string;
       /** Associates the row label with a single control. */
       labelFor?: string;
-      /**
-       * `field` lines the label up with a one-line input.
-       * `top` keeps it with the first line of a taller group.
-       */
-      align?: "field" | "top";
       /** Helper under the title. */
       hint?: string;
       /** Opens in a dialog from an icon beside the title. */
@@ -182,8 +177,6 @@ export function ApplicationFormFieldRow({
   id: string;
   label: string;
   labelFor?: string;
-  /** Accepted for older call sites. Labels always sit at the top of the row. */
-  align?: "field" | "top";
   hint?: string;
   /** Opens in a dialog from an icon beside the title. */
   info?: string;
@@ -362,7 +355,6 @@ export default function ApplicationFormSinglePageLayout({
                     id={row.id}
                     label={row.label}
                     labelFor={row.labelFor}
-                    align={row.align}
                     hint={row.hint}
                     info={row.info}
                     tip={row.tip}

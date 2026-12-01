@@ -499,7 +499,7 @@ These comments do not need a fix on this spike.
 
 **I03 — Email check is copied in two files.** The two checks match. Combining them is tidy and does not change what is accepted.
 
-**I04 — Row alignment setting does nothing.** The layout ignores it on purpose. Labels sit at the top of the row. The setting is leftover from an older layout.
+**I04 — Row alignment setting does nothing.** The layout ignored it on purpose; labels always sit at the top of the row. **Fixed:** removed the unused `align` prop from the row type, the field row component, and all call sites.
 
 **I05 — Unused eye icons.** Nothing used these icons; the password field had its own SVG. **Fixed:** PasswordField now uses the shared `EyeIcon` / `EyeOffIcon` exports.
 
