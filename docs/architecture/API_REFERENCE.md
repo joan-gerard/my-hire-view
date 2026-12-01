@@ -194,7 +194,7 @@ One snapshot of the authenticated user’s application tallies for the dashboard
 
 `POST /api/applications`
 
-Create an application. Candidate fields fall back to the user’s profile when omitted. Stores `show_profile_picture` only (avatar URL is read live from the profile on public view).
+Create an application. Candidate fields fall back to the user’s profile when omitted. Omitted `email` / `phone` also respect profile `default_show_email` / `default_show_phone` (hidden → store null). Stores `show_profile_picture` only (avatar URL is read live from the profile on public view).
 
 - **Auth:** Required
 - **Rate limit:** Default (60/min)

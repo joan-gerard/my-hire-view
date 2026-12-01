@@ -254,6 +254,39 @@ describe("POST /api/applications", () => {
     expect(json.data.last_name).toBe("Doe");
   });
 
+  it("omits email and phone from the snapshot when profile defaults hide them", async () => {
+    const insertChain = ok({
+      ...BASE_APP_INPUT,
+      id: "app-hidden-contact",
+      user_id: MOCK_USER.id,
+      email: null,
+      phone: null,
+    });
+    mockCreateClient.mockResolvedValue(
+      makeSupabaseClient(
+        tailoredCreateChains(insertChain).map((chain, index) =>
+          index === 0
+            ? ok({
+                ...PROFILE_SNAPSHOT,
+                phone: "+46 70 000 0000",
+                default_show_email: false,
+                default_show_phone: false,
+              })
+            : chain,
+        ),
+      ),
+    );
+
+    const response = await POST(makePostRequest(BASE_APP_INPUT));
+    expect(response.status).toBe(201);
+    expect(insertChain.insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: null,
+        phone: null,
+      }),
+    );
+  });
+
   it("uses body candidate fields over profile when explicitly supplied", async () => {
     const newApp = {
       ...BASE_APP_INPUT,

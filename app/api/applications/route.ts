@@ -181,7 +181,7 @@ async function getProfileSnapshot(
   const { data } = await supabase
     .from("profiles")
     .select(
-      "first_name, last_name, location, portfolio_url, linkedin_url, contact_email, phone",
+      "first_name, last_name, location, portfolio_url, linkedin_url, contact_email, phone, default_show_email, default_show_phone",
     )
     .eq("user_id", userId)
     .single();
@@ -199,6 +199,9 @@ async function getProfileSnapshot(
     linkedin_url: data?.linkedin_url ?? null,
     email,
     phone: data?.phone?.trim() || null,
+    /** Profile default for new applications; omit → treat as show. */
+    showEmail: data?.default_show_email !== false,
+    showPhone: data?.default_show_phone !== false,
   };
 }
 
@@ -391,8 +394,18 @@ export async function POST(request: NextRequest) {
         body.linkedin_url !== undefined
           ? body.linkedin_url
           : snapshot.linkedin_url,
-      email: body.email !== undefined ? body.email : snapshot.email,
-      phone: body.phone !== undefined ? body.phone : snapshot.phone,
+      email:
+        body.email !== undefined
+          ? body.email
+          : snapshot.showEmail
+            ? snapshot.email
+            : null,
+      phone:
+        body.phone !== undefined
+          ? body.phone
+          : snapshot.showPhone
+            ? snapshot.phone
+            : null,
     };
 
     const showProfilePicture = body.show_profile_picture === true;

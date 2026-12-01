@@ -106,7 +106,7 @@ When the switch is forced to Hidden, save the off value. For email, decide the s
 ### V05 — A create request that leaves email or phone out ignores the hide setting
 
 **Severity:** Medium. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 If a create request does not include email, the server stores the profile email or the sign-in email. It does not look at “show email by default.” The same pattern stores the phone number when phone is left out. Whatever is stored is what the public page can show.
 
@@ -115,6 +115,8 @@ The form people actually use does send email and phone. When the switch is off, 
 If we leave it, a caller that skips the field can put a hidden address on the public page.
 
 When the field is omitted, copy it only if the profile default says to show it.
+
+**Fix:** On create, when `email` or `phone` is omitted, the server copies the profile snapshot only if that channel’s show-by-default setting is on. Otherwise it stores null. Explicit body values (including null from the form) are unchanged.
 
 ### V06 — An untouched new application can look like unfinished work
 
