@@ -509,7 +509,7 @@ These comments do not need a fix on this spike.
 
 **I08 — Suggested extra tests.** One asks for a preview case where the résumé link is set and the file is missing. Another asks for more publish-checklist cases (library résumé, company, role, link). The product paths exist. The gap is test coverage, which this spike does not need in order to judge the form.
 
-**I09 — Backlog numbers collide.** Pinning favourite applications reuses number 130, which the résumé-wording ticket also uses. That is a planning-id clash. It does not change this form.
+**I09 — Backlog numbers collide.** Pinning favourite applications reused number 130, which the résumé-wording ticket also uses. **Fixed:** the pin/favourite ticket is now `L13-131` in both backlog tables. Still does not change this form.
 
 **I10 — User guide mentions an internal ticket.** The account-settings note names the résumé-wording ticket. That guide is an internal doc. The tab label it describes is accurate.
 
