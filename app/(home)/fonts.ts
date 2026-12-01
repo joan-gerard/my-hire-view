@@ -18,4 +18,8 @@ export const stackSansHeadline = Stack_Sans_Headline({
   weight: "variable",
   variable: "--font-stack-sans-headline",
   display: "swap",
+  // Stack Sans Headline is missing from Next's Capsize metrics table, so
+  // adjustFontFallback cannot run; set fallback + disable to silence the warning.
+  fallback: ["system-ui", "sans-serif"],
+  adjustFontFallback: false,
 });

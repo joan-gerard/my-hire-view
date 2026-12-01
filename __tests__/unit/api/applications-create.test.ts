@@ -86,7 +86,7 @@ import {
 // ---------------------------------------------------------------------------
 // Fixtures
 // ---------------------------------------------------------------------------
-const MOCK_USER = { id: "user-abc" };
+const MOCK_USER = { id: "user-abc", email: "jane@example.com" };
 
 const PROFILE_SNAPSHOT = {
   first_name: "Jane",
@@ -94,6 +94,8 @@ const PROFILE_SNAPSHOT = {
   location: "Stockholm",
   portfolio_url: "https://janedoe.dev",
   linkedin_url: null,
+  contact_email: "jane@example.com",
+  phone: null,
 };
 
 const BASE_APP_INPUT = {
@@ -166,6 +168,46 @@ describe("POST /api/applications", () => {
     );
   });
 
+  it("allows draft create with cv_type tailored and no cv_url yet", async () => {
+    const newApp = {
+      id: "app-draft-no-cv",
+      company: "Volvo",
+      role: "Software Engineer",
+      slug: "volvo-software-engineer",
+      cv_url: null,
+      video_url: "",
+      user_id: MOCK_USER.id,
+      status: "draft",
+      cv_type: "tailored",
+    };
+    const insertChain = ok(newApp);
+    // Null tailored URL skips ownership / in-use checks → profile then insert.
+    mockCreateClient.mockResolvedValue(
+      makeSupabaseClient([ok(PROFILE_SNAPSHOT), insertChain]),
+    );
+
+    const response = await POST(
+      makePostRequest({
+        company: "Volvo",
+        role: "Software Engineer",
+        slug: "volvo-software-engineer",
+        cv_url: null,
+        video_url: "",
+        cv_type: "tailored",
+      }),
+    );
+    expect(response.status).toBe(201);
+    expect(insertChain.insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: "draft",
+        cv_type: "tailored",
+        cv_url: null,
+        primary_cv_id: null,
+      }),
+    );
+    expect(mockIsOwnedTailoredCvUrl).not.toHaveBeenCalled();
+  });
+
   it("persists status active when the body explicitly requests it", async () => {
     const newApp = {
       id: "app-active",
@@ -210,6 +252,39 @@ describe("POST /api/applications", () => {
     const json = await response.json();
     expect(json.data.first_name).toBe("Jane");
     expect(json.data.last_name).toBe("Doe");
+  });
+
+  it("omits email and phone from the snapshot when profile defaults hide them", async () => {
+    const insertChain = ok({
+      ...BASE_APP_INPUT,
+      id: "app-hidden-contact",
+      user_id: MOCK_USER.id,
+      email: null,
+      phone: null,
+    });
+    mockCreateClient.mockResolvedValue(
+      makeSupabaseClient(
+        tailoredCreateChains(insertChain).map((chain, index) =>
+          index === 0
+            ? ok({
+                ...PROFILE_SNAPSHOT,
+                phone: "+46 70 000 0000",
+                default_show_email: false,
+                default_show_phone: false,
+              })
+            : chain,
+        ),
+      ),
+    );
+
+    const response = await POST(makePostRequest(BASE_APP_INPUT));
+    expect(response.status).toBe(201);
+    expect(insertChain.insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: null,
+        phone: null,
+      }),
+    );
   });
 
   it("uses body candidate fields over profile when explicitly supplied", async () => {

@@ -35,27 +35,31 @@ export default function CvUnavailableWithRetry({
         The resume file is no longer available. It may have been removed from
         storage. Please contact the candidate if you need their CV.
       </p>
-      <p className="mt-3 text-xs text-[var(--status-warning-fg)]">
-        If this might be a temporary issue (e.g. network), you can try again.
-      </p>
-      <button
-        type="button"
-        onClick={handleTryAgain}
-        disabled={retrying || !onRetry}
-        className={`mt-4 ${ADMIN_PRIMARY_CLASS} ${retrying ? 'animate-pulse' : ''}`}
-      >
-        {retrying ? (
-          <>
-            <span
-              className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-[var(--white)] border-t-transparent"
-              aria-hidden
-            />
-            Reloading…
-          </>
-        ) : (
-          'Try again'
-        )}
-      </button>
+      {onRetry ? (
+        <>
+          <p className="mt-3 text-xs text-[var(--status-warning-fg)]">
+            If this might be a temporary issue (e.g. network), you can try again.
+          </p>
+          <button
+            type="button"
+            onClick={handleTryAgain}
+            disabled={retrying}
+            className={`mt-4 ${ADMIN_PRIMARY_CLASS} ${retrying ? 'animate-pulse' : ''}`}
+          >
+            {retrying ? (
+              <>
+                <span
+                  className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-[var(--white)] border-t-transparent"
+                  aria-hidden
+                />
+                Reloading…
+              </>
+            ) : (
+              'Try again'
+            )}
+          </button>
+        </>
+      ) : null}
     </div>
   );
 }

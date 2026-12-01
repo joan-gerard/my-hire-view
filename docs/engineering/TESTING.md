@@ -80,6 +80,7 @@ __tests__/
       applications-edit.test.ts
       applications-list.test.ts
       applications-counts.test.ts
+      applications-prior-videos.test.ts
       applications-public-view.test.ts
       signup.test.ts
       login.test.ts
@@ -105,7 +106,7 @@ Feature-specific deep dives:
 |------|---------------|
 | `__tests__/unit/proxy-entry.test.ts` | **Next.js proxy entry (F26-060)** — root `proxy.ts` present with named `proxy` export; no deprecated root/`src` `middleware.ts`; helper import from `lib/supabase/middleware` |
 | `__tests__/unit/components/public/pricing-tiers.test.ts` | **Pricing tiers (E3-014)** — Free/Pro/Premium ids & names, Pro highlighted, working-draft monthly/annual USD (Pro $9/$39, Premium $14/$59; final lock with E1), annual savings nudge for monthly view, video pitch, firm caps, FAQ, Get started CTAs to `/login` |
-| `__tests__/unit/lib/utils/slug-generate.test.ts` | **Pure slug utilities** — `validateSlugFormat` (empty input, too long, invalid chars, valid slugs), `generateSlug` (normalisation, special-char stripping, space collapsing), `buildSlug` (position `start`/`end`, partial and missing names, name-preserving clamp), `isCustomSlug` (edit-load custom vs derived) |
+| `__tests__/unit/lib/utils/slug-generate.test.ts` | **Pure slug utilities** — `validateSlugFormat` (empty input, too long, invalid chars, valid slugs), `generateSlug` (normalisation, special-char stripping, space collapsing), `buildSlug` (position `start`/`end`, partial and missing names, name-preserving clamp), `isCustomSlug` (edit-load custom vs derived), `shouldOpenLinkCustomize` (default collapsed vs custom ending / non-default order) |
 | `__tests__/unit/lib/utils/slug.test.ts` | **Server-side slug helpers** — `checkSlugUniqueness` (unique, taken, DB error), `validateSlugForApplication` (format short-circuits DB call, available, taken), `reserveBaseSlug` (name positions, collision throws `SlugCollisionError`), `SlugCollisionError` (shape and default message) |
 | `__tests__/unit/lib/utils/profile-picture-storage.test.ts` | **Profile picture Storage URLs** — path parse, canonical `avatar.*`, ownership (canonical + legacy under user folder), reject lookalike paths on foreign origins (C2-008) |
 | `__tests__/unit/lib/marketing-assets.test.ts` | **Marketing R2 URLs** — `marketingAssetUrl` uses `NEXT_PUBLIC_MARKETING_ASSETS_BASE_URL`, else root-relative `/filename` |
@@ -150,6 +151,7 @@ Feature-specific deep dives:
 | `__tests__/unit/api/applications-create.test.ts` | **Flow #4 — Create application** — `POST /api/applications`: 201, profile fallback for candidate fields, `show_profile_picture` preference (no stored picture URL), primary/tailored `cv_type` validation, DB insert failure → 400, 429, 401 |
 | `__tests__/unit/api/applications-list.test.ts` | **Dashboard list** — `GET /api/applications`: default limit 20 + `meta.total`, custom `limit`/`offset`, max limit cap, `q` search filter (strips quotes/reserved chars including `*` as an `ilike` `%` alias, keeps apostrophes, skips empty-after-strip), `cv_exists` true for unknown/non-R2 and false when missing, 401, 429, 500 |
 | `__tests__/unit/api/applications-counts.test.ts` | **Dashboard status counts** — `GET /api/applications/counts`: aggregates all/active/draft/archived from one `status` select, empty zeros, 401, 500 |
+| `__tests__/unit/api/applications-prior-videos.test.ts` | **Prior videos for reuse** — `GET /api/applications/prior-videos`: last 5 apps with `video_url`, trim blanks, 401, 500; no HeadObject |
 | `__tests__/unit/api/applications-edit.test.ts` | **Flow #5 — Edit application** — `PUT /api/applications`: 200 on success, 404 when application not found, 404 when owned by another user, old tailored CV deleted from R2 when `cv_url` changes, no deletion when `cv_url` unchanged, DB update failure → 400, 429, 401, 500 after auth. `GET /api/applications/by-id/[id]`: 200 + `cv_exists: true/false`, omits `cv_exists` for non-R2 URLs, 404 when not found or DB errors, 401, 500 after auth |
 | `__tests__/unit/api/applications-public-view.test.ts` | **Flow #6 — Public view and view count** — `GET /api/applications/[slug]`: 200 via shared loader, unavailable stub, 404, 429, 500. `POST /api/applications/[slug]/view`: RPC + dedupe cookie for external viewer → 200, RPC skipped for owner (self-view guard) but cookie set, cookie short-circuit skips resolve/RPC, 403 when not same-origin, 404 when slug not found, 500 when RPC fails, 429 per-IP and per-slug |
 
