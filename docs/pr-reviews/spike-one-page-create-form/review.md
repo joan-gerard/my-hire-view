@@ -503,7 +503,7 @@ These comments do not need a fix on this spike.
 
 **I05 — Unused eye icons.** Nothing used these icons; the password field had its own SVG. **Fixed:** PasswordField now uses the shared `EyeIcon` / `EyeOffIcon` exports.
 
-**I06 — Step-list copy is unused.** The wizard that read those titles is gone. Error mapping still uses the step ids. The title edits do not appear anywhere.
+**I06 — Step-list copy is unused.** The wizard that read those titles is gone. Error mapping still uses the step ids. **Fixed:** removed `APPLICATION_FORM_STEPS` and `ApplicationFormStepDef`; kept `APPLICATION_FORM_STEP_IDS` and `applicationFormStepForErrors`.
 
 **I07 — Save Draft in the leave dialog is treated as cancel.** A successful save-and-leave used to run the stay handler afterwards, because the dialog never marked that action as confirmed. Leave was already committed, so Stay only cleared an empty pending leave — no user-facing bounce-back. **Fixed:** mid-action now sets the same confirmed flag as Confirm, so only real cancels emit `onCancel`.
 
