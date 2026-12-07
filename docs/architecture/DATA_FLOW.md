@@ -615,7 +615,7 @@ Candidate fields on the application are either supplied by the form (with toggle
 
 | # | Scenario | Behaviour |
 |---|---|---|
-| 29 | User has no profile row yet (signup insert failed) | GET `/api/profile` → **404**; profile page and `/admin/new` seed names from Auth `user_metadata`; `getProfileSnapshot` returns all-null fields — create trusts client body from the form. Auth callback / login bootstrap / next PUT can create the row (picture-only PUT seeds names/`public_id` from metadata). |
+| 29 | User has no profile row yet (signup insert failed), or the profile lookup fails | GET `/api/profile` → **404** when the row is missing; profile page and `/admin/new` seed names from Auth `user_metadata`; `getProfileSnapshot` returns all-null fields and does not copy the account email — create trusts client body from the form. Auth callback / login bootstrap / next PUT can create the row (picture-only PUT seeds names/`public_id` from metadata). |
 | 30 | User disables all candidate toggles | All candidate fields sent as `null`; the recruiter view shows no name, location, or links. |
 | 31 | User enables name toggle but leaves first/last name blank | `trim() || null` evaluates to `null`; stored as null in DB. |
 | 32 | User enables Name in URL with position `start` or `end` but has no first or last name | `buildSlug` / `reserveBaseSlug` falls back to company-role only (name segment is omitted). The slug does not include a name even though the preference is set. |

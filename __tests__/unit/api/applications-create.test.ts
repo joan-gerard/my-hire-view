@@ -254,6 +254,38 @@ describe("POST /api/applications", () => {
     expect(json.data.last_name).toBe("Doe");
   });
 
+  it("does not snapshot the account email when the profile lookup fails", async () => {
+    const insertChain = ok({
+      id: "app-no-profile",
+      company: "Volvo",
+      role: "Software Engineer",
+      slug: "volvo-software-engineer",
+      user_id: MOCK_USER.id,
+      status: "draft",
+      email: null,
+    });
+    mockCreateClient.mockResolvedValue(
+      makeSupabaseClient([dbError("profile down"), insertChain]),
+    );
+
+    const response = await POST(
+      makePostRequest({
+        company: "Volvo",
+        role: "Software Engineer",
+        slug: "volvo-software-engineer",
+        cv_url: null,
+        video_url: "",
+      }),
+    );
+    expect(response.status).toBe(201);
+    expect(insertChain.insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: null,
+        phone: null,
+      }),
+    );
+  });
+
   it("omits email and phone from the snapshot when profile defaults hide them", async () => {
     const insertChain = ok({
       ...BASE_APP_INPUT,

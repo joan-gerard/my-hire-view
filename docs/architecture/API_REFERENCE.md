@@ -229,7 +229,7 @@ Lightweight list for the create/edit **Reuse a video** dropdown. Returns up to *
 
 `POST /api/applications`
 
-Create an application. Candidate fields fall back to the user’s profile when omitted. Omitted `email` / `phone` also respect profile `default_show_email` / `default_show_phone` (hidden → store null). Stores `show_profile_picture` only (avatar URL is read live from the profile on public view).
+Create an application. Candidate fields fall back to the user’s profile when omitted. Omitted `email` / `phone` also respect profile `default_show_email` / `default_show_phone` (hidden → store null). If the profile row is missing or the lookup fails, omitted email and phone are stored as null — the account email is not used. Stores `show_profile_picture` only (avatar URL is read live from the profile on public view).
 
 - **Auth:** Required
 - **Rate limit:** Default (60/min)
@@ -458,13 +458,14 @@ Upsert profile fields (row usually already exists from signup). Requires non-emp
 - **Rate limit:** Default (60/min)
 - **Body** (`ProfileUpdateInput`, Zod `profileUpdateSchema`): Optional `first_name`, `last_name`, `location`, `portfolio_url`, `linkedin_url`, `profile_picture_url`, `contact_email`, `phone`, `default_show_*` booleans (`email`, `phone`, `profile_picture`, `location`, `linkedin`, `portfolio`), and `collapse_about_you` (boolean; default **true** — collapse About you on applications after the first live app) — omit picture field to leave unchanged; `null` to clear nullable strings. Unexpected keys → **400**. Max lengths: names **100**, location **200**, phone **40**, contact email **254**, URLs **2048**. Non-null picture URL must be on the configured Supabase origin (`NEXT_PUBLIC_SUPABASE_URL`) under the caller’s Storage folder.
 - **Success:** `200` `{ data: Profile }` optionally with `warnings: string[]` (e.g. Storage delete or metadata sync failed)
-- **Errors:** `400` schema / unowned picture URL / missing names / over-long introduced names / upsert error; `401`; `429`; `500`
+- **Errors:** `400` schema / unowned picture URL / missing names / over-long introduced names / no visible contact method when the body includes contact values or any `default_show_*` flag / upsert error; `401`; `429`; `500`
 
 **What works**
 
 - Auth required; upsert keyed by `user_id` (create-on-first-save).
 - Rate limited; Zod validation; ownership check on picture URLs (origin must match `NEXT_PUBLIC_SUPABASE_URL`; path-only lookalikes on other hosts → **400**).
 - Loads the current row before merge. **No row** (`PGRST116`) allows create-on-first-save; any other read error → **500** (does not treat a failed read as an empty profile).
+- Visible-contact check (at least one of email, phone, or LinkedIn filled and shown) runs only when the body includes `contact_email`, `phone`, `linkedin_url`, or a `default_show_*` flag. A `collapse_about_you`-only save is not rejected because contact channels are hidden.
 - Omitted `first_name` / `last_name` / `public_id` are seeded from Auth `user_metadata` when the profiles value is missing or blank (picture-only create/repair); body and metadata-seeded names are capped at **100** characters (legacy over-long stored names are left as-is).
 - Deletes previous Storage object after successful write when the URL changes; picture-changing PUTs are serialized per user on this instance (best-effort); re-reads live URL before cleanup (failed re-read → `warnings`, no false “still clear”); when still current, also purges other folder objects keeping that path (F9); non-picture saves do not purge; surfaces partial failures as `warnings`. Concurrent picture updates may return **429**.
 - No applications fan-out for picture URLs (live profile read on view).

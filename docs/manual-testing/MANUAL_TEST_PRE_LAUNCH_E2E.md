@@ -276,7 +276,7 @@ Header nav still says **Profile**. Page title is **Account settings** with tabs:
 
 ### Preferences tab
 
-- [ ] **About you on applications** → **Collapse About you after your first live application** (default on); toggle saves without visiting Profile
+- [ ] **About you on applications** → **Collapse About you after your first live application** (default on); toggle saves without visiting Profile, including when Profile has every contact channel Hidden
 - [ ] **Status indicators** offers colorful dots vs high-contrast icons with live previews
 - [ ] Choice persists across refresh and updates dashboard / legend
 

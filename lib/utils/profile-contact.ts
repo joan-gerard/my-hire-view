@@ -7,6 +7,52 @@ export type ProfileContactEmailSource = {
   contact_email?: string | null;
 };
 
+/** Profile PUT keys that set a recruiter contact value or a default-show flag. */
+const PROFILE_CONTACT_GATE_KEYS = [
+  "contact_email",
+  "phone",
+  "linkedin_url",
+  "default_show_email",
+  "default_show_phone",
+  "default_show_profile_picture",
+  "default_show_location",
+  "default_show_linkedin",
+  "default_show_portfolio",
+] as const;
+
+/**
+ * True when this profile update includes a contact value or a default-show flag.
+ * Preference-only bodies (for example collapse About you) stay outside the gate.
+ */
+export function profileUpdateTouchesContactDefaults(
+  body: Partial<
+    Record<(typeof PROFILE_CONTACT_GATE_KEYS)[number], unknown>
+  >,
+): boolean {
+  return PROFILE_CONTACT_GATE_KEYS.some((key) => body[key] !== undefined);
+}
+
+/**
+ * True when the live email field and the saved contact email resolve to the
+ * same recruiter address (empty contact falls back to the account email).
+ */
+export function sameResolvedContactEmail(
+  liveContactEmail: string | null | undefined,
+  savedContactEmail: string | null | undefined,
+  accountEmail: string | null | undefined,
+): boolean {
+  return (
+    resolveApplicationContactEmail(
+      { contact_email: liveContactEmail },
+      accountEmail,
+    ) ===
+    resolveApplicationContactEmail(
+      { contact_email: savedContactEmail },
+      accountEmail,
+    )
+  );
+}
+
 /**
  * Effective contact email for applications / About you display.
  * Prefers the saved profile `contact_email`; falls back to the Auth account email.

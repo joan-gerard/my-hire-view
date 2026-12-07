@@ -652,6 +652,29 @@ describe("PUT /api/profile", () => {
     expect(json.error).toContain("First name and last name");
   });
 
+  it("saves collapse_about_you when every contact channel is already hidden", async () => {
+    const hidden = {
+      ...EXISTING_PROFILE,
+      contact_email: null,
+      phone: null,
+      linkedin_url: null,
+      default_show_email: false,
+      default_show_phone: false,
+      default_show_linkedin: false,
+    };
+    const updated = { ...hidden, collapse_about_you: false };
+    mockCreateClient.mockResolvedValue(
+      makeSupabaseClient([ok(hidden), ok(updated), ok(null)]),
+    );
+
+    const response = await PUT(
+      makePutRequest({ collapse_about_you: false }),
+    );
+    expect(response.status).toBe(200);
+    const json = await response.json();
+    expect(json.data.collapse_about_you).toBe(false);
+  });
+
   it("returns 400 when defaults hide email and phone with LinkedIn unset", async () => {
     mockCreateClient.mockResolvedValue(
       makeSupabaseClient([ok(EXISTING_PROFILE)]),

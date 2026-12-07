@@ -2,7 +2,9 @@ import {
   applicationHasVisibleRecruiterContact,
   persistedDefaultShow,
   hasVisibleRecruiterContact,
+  profileUpdateTouchesContactDefaults,
   resolveApplicationContactEmail,
+  sameResolvedContactEmail,
 } from "@/lib/utils/profile-contact";
 
 describe("resolveApplicationContactEmail", () => {
@@ -33,6 +35,37 @@ describe("resolveApplicationContactEmail", () => {
   it("returns null when neither source has a value", () => {
     expect(resolveApplicationContactEmail({ contact_email: "  " }, "")).toBeNull();
     expect(resolveApplicationContactEmail(null, null)).toBeNull();
+  });
+});
+
+describe("sameResolvedContactEmail", () => {
+  it("treats a cleared field as the account email when nothing custom is saved", () => {
+    expect(
+      sameResolvedContactEmail("", null, "account@example.com"),
+    ).toBe(true);
+    expect(
+      sameResolvedContactEmail("  ", "  ", "account@example.com"),
+    ).toBe(true);
+  });
+
+  it("stays different when a custom email is cleared back to the account", () => {
+    expect(
+      sameResolvedContactEmail("", "hire@example.com", "account@example.com"),
+    ).toBe(false);
+  });
+});
+
+describe("profileUpdateTouchesContactDefaults", () => {
+  it("ignores preference-only bodies", () => {
+    const collapseOnly = { collapse_about_you: false };
+    expect(profileUpdateTouchesContactDefaults(collapseOnly)).toBe(false);
+  });
+
+  it("matches contact values and default-show flags", () => {
+    expect(profileUpdateTouchesContactDefaults({ phone: null })).toBe(true);
+    expect(
+      profileUpdateTouchesContactDefaults({ default_show_location: false }),
+    ).toBe(true);
   });
 });
 

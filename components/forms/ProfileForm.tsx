@@ -25,6 +25,7 @@ import {
   persistedDefaultShow,
   RECRUITER_CONTACT_PROFILE_WARNING,
   resolveApplicationContactEmail,
+  sameResolvedContactEmail,
 } from "@/lib/utils/profile-contact";
 import {
   canDefaultShowProfileUrl,
@@ -238,9 +239,11 @@ export default function ProfileForm({
       normalizeText(initialData?.portfolio_url) ||
     normalizeText(formData.linkedin_url) !==
       normalizeText(initialData?.linkedin_url) ||
-    normalizeText(formData.contact_email) !==
-      (normalizeText(initialData?.contact_email) ||
-        normalizeText(accountChrome.email)) ||
+    !sameResolvedContactEmail(
+      formData.contact_email,
+      initialData?.contact_email,
+      accountChrome.email,
+    ) ||
     normalizeText(formData.phone) !== normalizeText(initialData?.phone) ||
     persistedShowEmail !== initialShowEmail ||
     formData.default_show_phone !==

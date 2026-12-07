@@ -86,7 +86,7 @@ Restore a short title with its own id, and point the dialog’s labelled-by at t
 ### V04 — A failed profile load can publish the account email anyway
 
 **Severity:** High. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 When creating or updating an application, the server loads the profile to decide which contact values to snapshot. If that lookup fails or returns no row, the code still treats “show email” as on. The account email can then be stored on the application and shown to recruiters even when the person had turned email visibility off — or when we never successfully read that preference.
 
@@ -94,10 +94,12 @@ If we leave it, a blip loading the profile can expose a contact channel the pers
 
 Fail closed when no profile was loaded: do not assume show-email is on, and do not invent a public email from the account alone without a successful profile read.
 
+**Fix:** A missing or failed profile read snapshots null contact fields. The account email is used only after a successful profile load, and only when show-email is on.
+
 ### V11 — Preferences cannot save if every contact channel is Hidden
 
 **Severity:** High. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 Saving the profile always checks that at least one of email, phone, or LinkedIn is filled and shown by default. Account settings can send a request that only changes **Collapse About you**. That request still hits the contact gate. Someone who already hid every contact channel cannot save the collapse preference without also fixing contact defaults.
 
@@ -105,16 +107,20 @@ If we leave it, an unrelated preference is blocked by a rule that belongs to con
 
 Run the contact gate only when the request changes contact values or the default-show flags — not on every profile PUT.
 
+**Fix:** The contact check runs only when the save includes a contact value or a default-show flag. Collapse About you can save on its own.
+
 ### V16 — Clearing a custom email leaves Profile looking unsaved
 
 **Severity:** Medium. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 On Profile, clearing the contact email falls back to the sign-in email for what applications use. Dirty detection compares the raw field text to the saved custom email (or the account email when none was saved). After a successful save of the empty/fallback state, the form can still look dirty because the resolved value and the stored empty value are not compared the same way.
 
 If we leave it, Save stays enabled after a clean save, which teaches the wrong mental model.
 
 Compare the resolved contact email for the live form and for the last-saved data so the fallback state counts as clean.
+
+**Fix:** Dirty detection compares the resolved recruiter email (profile value, else sign-in email) for the field and for the last save. Clearing the fallback address no longer looks unsaved.
 
 ---
 

@@ -173,12 +173,24 @@ export async function GET(request: NextRequest) {
   }
 }
 
+const EMPTY_PROFILE_SNAPSHOT = {
+  first_name: null,
+  last_name: null,
+  location: null,
+  portfolio_url: null,
+  linkedin_url: null,
+  email: null,
+  phone: null,
+  showEmail: false,
+  showPhone: false,
+} as const;
+
 async function getProfileSnapshot(
   supabase: Awaited<ReturnType<typeof createClient>>,
   userId: string,
   accountEmail: string | null | undefined,
 ) {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("profiles")
     .select(
       "first_name, last_name, location, portfolio_url, linkedin_url, contact_email, phone, default_show_email, default_show_phone",
@@ -186,22 +198,31 @@ async function getProfileSnapshot(
     .eq("user_id", userId)
     .single();
 
+  // Missing or failed read must not publish the account email. Create trusts
+  // the client body; omitted email/phone stay null until a profile loads.
+  if (error || !data) {
+    if (error && error.code !== "PGRST116") {
+      console.error("getProfileSnapshot:", error);
+    }
+    return EMPTY_PROFILE_SNAPSHOT;
+  }
+
   const email = resolveApplicationContactEmail(
-    { contact_email: data?.contact_email },
+    { contact_email: data.contact_email },
     accountEmail,
   );
 
   return {
-    first_name: data?.first_name ?? null,
-    last_name: data?.last_name ?? null,
-    location: data?.location ?? null,
-    portfolio_url: data?.portfolio_url ?? null,
-    linkedin_url: data?.linkedin_url ?? null,
+    first_name: data.first_name ?? null,
+    last_name: data.last_name ?? null,
+    location: data.location ?? null,
+    portfolio_url: data.portfolio_url ?? null,
+    linkedin_url: data.linkedin_url ?? null,
     email,
-    phone: data?.phone?.trim() || null,
-    /** Profile default for new applications; omit → treat as show. */
-    showEmail: data?.default_show_email !== false,
-    showPhone: data?.default_show_phone !== false,
+    phone: data.phone?.trim() || null,
+    /** Profile default for new applications; omit on a loaded row → treat as show. */
+    showEmail: data.default_show_email !== false,
+    showPhone: data.default_show_phone !== false,
   };
 }
 
