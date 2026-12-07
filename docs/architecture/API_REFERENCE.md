@@ -66,7 +66,7 @@ Cross-cutting already in place on many routes: schema validation at the boundary
 
 `GET /api/applications`
 
-List the authenticated user’s applications (newest first), paginated. Returns the fields the admin dashboard uses (search, card status, insights, archive/delete/edit links, share URLs) plus the F40 publish-completeness fields (`video_url`, names, `cv_type`, `primary_cv_id`) so draft cards can gate **Publish**. Each item includes `public_id` for building share links (`/view/{public_id}/{slug}`). `public_id` is resolved read-only: valid `profiles.public_id` if present; Auth `user_metadata` only when **no** profiles row exists (never falls back to Auth when the row’s id is invalid — that can be another user’s id). This endpoint does **not** create a profiles row. When unresolved, `public_id` is `null` and the dashboard disables share/view actions (avoids `/view//…` and cross-user links).
+List the authenticated user’s applications (newest first), paginated. Returns the fields the admin dashboard uses (search, card status, insights, archive/delete/edit links, share URLs) plus the F40 publish-completeness fields (`video_url`, names, `cv_type`, `primary_cv_id`, and visible contact `email` / `phone` / `linkedin_url`) so draft cards can gate **Publish**. Each item includes `public_id` for building share links (`/view/{public_id}/{slug}`). `public_id` is resolved read-only: valid `profiles.public_id` if present; Auth `user_metadata` only when **no** profiles row exists (never falls back to Auth when the row’s id is invalid — that can be another user’s id). This endpoint does **not** create a profiles row. When unresolved, `public_id` is `null` and the dashboard disables share/view actions (avoids `/view//…` and cross-user links).
 
 - **Auth:** Required
 - **Rate limit:** Default (60/min)
@@ -96,6 +96,9 @@ List the authenticated user’s applications (newest first), paginated. Returns 
       "last_name": "Lovelace",
       "cv_type": "tailored",
       "primary_cv_id": null,
+      "email": "ada@example.com",
+      "phone": null,
+      "linkedin_url": "https://linkedin.com/in/ada",
       "cv_exists": true,
       "profile_picture_missing": false,
       "view_count": 12,
@@ -183,10 +186,11 @@ One snapshot of the authenticated user’s application tallies for the dashboard
 
 `GET /api/applications/prior-videos`
 
-Lightweight list for the create/edit **Reuse a video** dropdown. Returns up to **5** of the authenticated user’s newest applications that have a non-empty `video_url`. Selects only `id`, `company`, `role`, `video_url` — no profile lookup and **no** R2 `HeadObject` (unlike `GET /api/applications`). Prefer this over the dashboard list for video reuse.
+Lightweight list for the create/edit **Reuse a video** dropdown. Returns up to **5** of the authenticated user’s newest applications that have a non-empty `video_url`. Selects only `id`, `company`, `role`, `video_url` — no profile lookup and **no** R2 `HeadObject` (unlike `GET /api/applications`). Prefer this over the dashboard list for video reuse. Optional `excludeId` (UUID) skips that application so edit still gets a full five others.
 
 - **Auth:** Required
 - **Rate limit:** Default (60/min)
+- **Query:** optional `excludeId` (UUID) — ignored when missing or not a UUID
 - **Errors:** `401` `{ error: "Unauthorized" }`; `429`; `500` `{ error: string }`
 
 **Success — `200`**
@@ -206,7 +210,7 @@ Lightweight list for the create/edit **Reuse a video** dropdown. Returns up to *
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `data[].id` | `string` (UUID) | Application id (form excludes the app being edited) |
+| `data[].id` | `string` (UUID) | Application id (pass `excludeId` on edit so this list omits the current app) |
 | `data[].company` | `string` | Label for the reuse menu |
 | `data[].role` | `string` | Label for the reuse menu |
 | `data[].video_url` | `string` | Trimmed non-empty YouTube URL |

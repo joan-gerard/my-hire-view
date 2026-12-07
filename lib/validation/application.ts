@@ -6,6 +6,7 @@ import {
   SLUG_SEGMENT_ORDER_VALUES,
   validateSlugFormat,
 } from "@/lib/utils/slug-generate";
+import { canonicalizeYouTubeUrlInput } from "@/lib/utils/youtube";
 import {
   PROFILE_CONTACT_EMAIL_MAX_LENGTH,
   PROFILE_LOCATION_MAX_LENGTH,
@@ -199,7 +200,8 @@ const createCvUrlSchema = optionalNullableHttpUrl(FIELD_LABELS.cv_url);
  */
 const createVideoUrlSchema = z.preprocess((value) => {
   if (typeof value !== "string") return value;
-  return value.trim();
+  // Bare YouTube hosts (preview-ok) become https so httpUrl accepts them.
+  return canonicalizeYouTubeUrlInput(value);
 }, z.union([
   z.literal(""),
   z

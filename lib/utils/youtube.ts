@@ -8,7 +8,7 @@
 
 /**
  * Parse a URL for YouTube helpers. Accepts http(s) only (and bare hosts that
- * become https). Other schemes (ftp, javascript, …) fail so preview matches save.
+ * become https for parsing). Other schemes (ftp, javascript, …) fail.
  */
 function parseHttpUrl(raw: string): URL | null {
   const trimmed = raw.trim();
@@ -27,6 +27,17 @@ function parseHttpUrl(raw: string): URL | null {
     return null;
   }
   return parsed;
+}
+
+/**
+ * Ensure a value that preview accepts can also pass `z.httpUrl()` on save.
+ * Schemeless YouTube hosts (e.g. `youtu.be/ID`) get `https://` prepended.
+ */
+export function canonicalizeYouTubeUrlInput(url: string): string {
+  const trimmed = url.trim();
+  if (!trimmed) return trimmed;
+  if (/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(trimmed)) return trimmed;
+  return extractVideoId(trimmed) ? `https://${trimmed}` : trimmed;
 }
 
 /** True for youtube.com / *.youtube.com / youtu.be (not lookalike hosts). */

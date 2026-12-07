@@ -218,6 +218,18 @@ export default function ProfileForm({
     defaultShowAvailability.default_show_email,
     formData.default_show_email,
   );
+  const persistedShowPhone = persistedDefaultShow(
+    defaultShowAvailability.default_show_phone,
+    formData.default_show_phone,
+  );
+  const persistedShowPicture = persistedDefaultShow(
+    defaultShowAvailability.default_show_profile_picture,
+    formData.default_show_profile_picture,
+  );
+  const persistedShowLocation = persistedDefaultShow(
+    defaultShowAvailability.default_show_location,
+    formData.default_show_location,
+  );
   const persistedShowLinkedin = persistedDefaultShow(
     defaultShowAvailability.default_show_linkedin,
     formData.default_show_linkedin,
@@ -227,6 +239,10 @@ export default function ProfileForm({
     formData.default_show_portfolio,
   );
   const initialShowEmail = initialData?.default_show_email !== false;
+  const initialShowPhone = initialData?.default_show_phone !== false;
+  const initialShowPicture =
+    initialData?.default_show_profile_picture !== false;
+  const initialShowLocation = initialData?.default_show_location !== false;
   const initialShowLinkedin = initialData?.default_show_linkedin !== false;
   const initialShowPortfolio = initialData?.default_show_portfolio !== false;
 
@@ -246,12 +262,9 @@ export default function ProfileForm({
     ) ||
     normalizeText(formData.phone) !== normalizeText(initialData?.phone) ||
     persistedShowEmail !== initialShowEmail ||
-    formData.default_show_phone !==
-      (initialData?.default_show_phone !== false) ||
-    formData.default_show_profile_picture !==
-      (initialData?.default_show_profile_picture !== false) ||
-    formData.default_show_location !==
-      (initialData?.default_show_location !== false) ||
+    persistedShowPhone !== initialShowPhone ||
+    persistedShowPicture !== initialShowPicture ||
+    persistedShowLocation !== initialShowLocation ||
     persistedShowLinkedin !== initialShowLinkedin ||
     persistedShowPortfolio !== initialShowPortfolio ||
     pictureDirty;
@@ -261,7 +274,7 @@ export default function ProfileForm({
     phone: formData.phone,
     linkedin_url: formData.linkedin_url,
     showEmail: persistedShowEmail,
-    showPhone: formData.default_show_phone,
+    showPhone: persistedShowPhone,
     showLinkedin: persistedShowLinkedin,
   });
 
@@ -351,9 +364,9 @@ export default function ProfileForm({
         contact_email: normalizeText(formData.contact_email) || null,
         phone: normalizeText(formData.phone) || null,
         default_show_email: persistedShowEmail,
-        default_show_phone: formData.default_show_phone,
-        default_show_profile_picture: formData.default_show_profile_picture,
-        default_show_location: formData.default_show_location,
+        default_show_phone: persistedShowPhone,
+        default_show_profile_picture: persistedShowPicture,
+        default_show_location: persistedShowLocation,
         default_show_linkedin: persistedShowLinkedin,
         default_show_portfolio: persistedShowPortfolio,
       };

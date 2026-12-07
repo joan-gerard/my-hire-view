@@ -6,16 +6,16 @@ After merging comments that describe the same problem:
 
 | | Count |
 | --- | ---: |
-| Valid issues | 28 |
-| Invalid issues | 11 |
+| Valid issues | 27 |
+| Invalid issues | 12 |
 | Unclear | 0 |
 
-The 28 valid issues come from 48 comments. The 11 invalid issues cover the other 12 comments. None of those need a fix on this spike.
+The 27 valid issues come from 47 comments. The 12 invalid issues cover the other 13 comments. None of those need a fix on this spike (including the live-save publish gate kept strict by design).
 
 **How to cite issues**
 
-- Valid issues use `V01`–`V28`.
-- Invalid issues use `I01`–`I11`.
+- Valid issues use `V01`–`V02` and `V04`–`V28`.
+- Invalid issues use `I01`–`I12` (includes former V03 as I12).
 
 **How to update this review**
 
@@ -64,21 +64,6 @@ If we leave it, a finished draft stays unpublished from the card. The card also 
 Include email, phone, and LinkedIn in the list the dashboard loads, and in the type that describes a card.
 
 **Fix:** the list query and the card type now include email, phone, and LinkedIn. A finished draft can publish from its card. A draft that really has no contact method still stays blocked.
-
-### V03 — Saving a live page re-checks the full publish set
-
-**Severity:** Medium. **Effort:** Small.
-**Status:** Invalid for now (by design).
-
-**What this is about:** Once a page is live (recruiters can open the share link), every later save still runs the full “ready to publish” checklist. That checklist is company, role, share link, names, résumé, YouTube intro, and a visible contact method.
-
-**Example:** You open a live page and only turn the picture switch on or off. Save still checks names, résumé, video, and contact. If any of those is missing on the saved page, Save fails — even though you did not touch them.
-
-**Who it hits:** Pages published before these rules existed. An older live page might have no contact method, or be missing something else the new checklist requires. A complete page published under the current rules is fine. Anyone who tries to strip a required field from a live page is also blocked.
-
-**Product decision:** Keep it strict. Every live save must stay publish-ready. That matches the incomplete-draft product note (a live page cannot be blanked out). No code change.
-
----
 
 ## Contact and what gets shown
 
@@ -492,6 +477,8 @@ Bring each line in line with the live form. The mismatches:
 ## Invalid
 
 These comments do not need a fix on this spike.
+
+**I12 — Saving a live page re-checks the full publish set (was V03).** Once a page is live, every later save still runs the full publish checklist (company, role, share link, names, résumé, YouTube, contact). That can block a picture-only save on an older incomplete live page. **Product decision:** Keep it strict — every live save must stay publish-ready. No code change.
 
 **I01 — Saved-identity helper drops profile fields.** The helper would drop contact and show/hide fields if something called it. Nothing in the app calls it, so no profile data is dropped.
 

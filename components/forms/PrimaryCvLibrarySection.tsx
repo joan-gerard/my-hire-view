@@ -449,7 +449,9 @@ export default function PrimaryCvLibrarySection({
         <ul
           className={`${embedded && !error ? "mt-0" : "mt-4"} space-y-2`}
           role={onSelect ? "radiogroup" : undefined}
-          aria-label={onSelect ? "Primary CVs for this application" : undefined}
+          aria-label={
+            onSelect ? "Library résumés for this application" : undefined
+          }
         >
           {items.map((cv) => {
             const title = cv.label?.trim() || cv.filename;

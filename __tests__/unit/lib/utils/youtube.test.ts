@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  canonicalizeYouTubeUrlInput,
   extractVideoId,
   generateEmbedUrl,
   isYouTubeHost,
@@ -59,6 +60,18 @@ describe("youtube utils", () => {
     expect(
       extractVideoId("www.youtube.com/watch?v=dQw4w9WgXcQ"),
     ).toBe("dQw4w9WgXcQ");
+  });
+
+  it("canonicalizeYouTubeUrlInput prepends https for bare YouTube hosts", () => {
+    expect(canonicalizeYouTubeUrlInput("youtu.be/dQw4w9WgXcQ")).toBe(
+      "https://youtu.be/dQw4w9WgXcQ",
+    );
+    expect(
+      canonicalizeYouTubeUrlInput("https://youtu.be/dQw4w9WgXcQ"),
+    ).toBe("https://youtu.be/dQw4w9WgXcQ");
+    expect(canonicalizeYouTubeUrlInput("not-a-youtube-host/x")).toBe(
+      "not-a-youtube-host/x",
+    );
   });
 
   it("isYouTubeHost allows youtube.com and youtu.be only", () => {

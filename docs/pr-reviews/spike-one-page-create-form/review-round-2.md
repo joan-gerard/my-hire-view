@@ -6,15 +6,15 @@ After merging comments that describe the same problem:
 
 | | Count |
 | --- | ---: |
-| Valid issues | 18 |
+| Valid issues | 17 |
 | Invalid issues | 0 |
 | Unclear | 0 |
 
-The 18 valid issues come from 20 comments. Three planning-doc comments about F35 / F40 / F41 shipping are one issue.
+The 17 valid issues come from 20 comments. Three planning-doc comments about F35 / F40 / F41 shipping are one issue.
 
 **How to cite issues**
 
-- Valid issues use `V01`–`V18`.
+- Valid issues use `V01`–`V17`.
 
 **How to update this review**
 

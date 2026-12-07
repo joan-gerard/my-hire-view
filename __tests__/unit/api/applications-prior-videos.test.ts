@@ -95,6 +95,31 @@ describe("GET /api/applications/prior-videos", () => {
     expect(PRIOR_APPLICATION_VIDEOS_LIMIT).toBe(5);
   });
 
+  it("excludes the application being edited via excludeId", async () => {
+    const chain = ok([
+      {
+        id: "app-2",
+        company: "Globex",
+        role: "PM",
+        video_url: "https://youtu.be/def456",
+      },
+    ]);
+    mockCreateClient.mockResolvedValue(makeSupabaseClient([chain]));
+
+    const response = await GET(
+      new NextRequest(
+        "http://localhost/api/applications/prior-videos?excludeId=aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        { method: "GET" },
+      ),
+    );
+    expect(response.status).toBe(200);
+    expect(chain.neq).toHaveBeenCalledWith(
+      "id",
+      "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+    );
+    expect(chain.limit).toHaveBeenCalledWith(PRIOR_APPLICATION_VIDEOS_LIMIT);
+  });
+
   it("drops blank video_url rows after trim", async () => {
     mockCreateClient.mockResolvedValue(
       makeSupabaseClient([

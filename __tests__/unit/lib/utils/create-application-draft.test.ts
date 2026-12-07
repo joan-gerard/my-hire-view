@@ -26,8 +26,6 @@ function sampleDraft(
     video_url: "https://youtu.be/abc",
     first_name: "Ada",
     last_name: "Lovelace",
-    email: "",
-    phone: "",
     location: "",
     portfolio_url: "",
     linkedin_url: "",
@@ -130,8 +128,7 @@ describe("parseCreateApplicationDraft", () => {
     expect(parsed?.slugSegmentOrder).toBe("company_role");
   });
 
-  it("migrates v2 drafts without email/phone to empty contact fields", () => {
-    const { email: _e, phone: _p, ...rest } = sampleDraft();
+  it("migrates v2 drafts without email/phone include keys and drops legacy contact values", () => {
     const v2Include = {
       first_name: true,
       last_name: true,
@@ -140,14 +137,16 @@ describe("parseCreateApplicationDraft", () => {
       linkedin_url: false,
     };
     const v2 = {
-      ...rest,
+      ...sampleDraft(),
       v: 2 as const,
       include: v2Include,
+      email: "legacy@example.com",
+      phone: "+1 555 0100",
     };
     const parsed = parseCreateApplicationDraft(v2);
     expect(parsed?.v).toBe(CREATE_APPLICATION_DRAFT_VERSION);
-    expect(parsed?.email).toBe("");
-    expect(parsed?.phone).toBe("");
+    expect(parsed).not.toHaveProperty("email");
+    expect(parsed).not.toHaveProperty("phone");
     expect(parsed?.include.email).toBe(false);
     expect(parsed?.include.phone).toBe(false);
   });
@@ -185,8 +184,6 @@ describe("isCreateApplicationDraftBlank", () => {
         video_url: "",
         first_name: "",
         last_name: "",
-        email: "",
-        phone: "",
         location: "",
         portfolio_url: "",
         linkedin_url: "",
@@ -220,8 +217,6 @@ describe("isCreateApplicationDraftBlank", () => {
         video_url: "",
         first_name: "",
         last_name: "",
-        email: "",
-        phone: "",
         location: "",
         portfolio_url: "",
         linkedin_url: "",
@@ -255,8 +250,6 @@ describe("isCreateApplicationDraftBlank", () => {
         video_url: "",
         first_name: "",
         last_name: "",
-        email: "",
-        phone: "",
         location: "",
         portfolio_url: "",
         linkedin_url: "",
@@ -290,8 +283,6 @@ describe("isCreateApplicationDraftBlank", () => {
         video_url: "",
         first_name: "",
         last_name: "",
-        email: "",
-        phone: "",
         location: "",
         portfolio_url: "",
         linkedin_url: "",
@@ -325,8 +316,6 @@ describe("isCreateApplicationDraftBlank", () => {
         video_url: "",
         first_name: "Ada",
         last_name: "Lovelace",
-        email: "",
-        phone: "",
         location: "London",
         portfolio_url: "https://example.com",
         linkedin_url: "https://linkedin.com/in/ada",
@@ -360,8 +349,6 @@ describe("isCreateApplicationDraftBlank", () => {
         video_url: "",
         first_name: "Ada",
         last_name: "",
-        email: "",
-        phone: "",
         location: "London",
         portfolio_url: "",
         linkedin_url: "",
@@ -394,8 +381,6 @@ describe("isCreateApplicationDraftBlank", () => {
       video_url: "",
       first_name: "Ada",
       last_name: "Lovelace",
-      email: "ada@example.com",
-      phone: "+1 555 0100",
       location: "London",
       portfolio_url: "https://example.com",
       linkedin_url: "https://linkedin.com/in/ada",
@@ -452,8 +437,6 @@ describe("isCreateApplicationDraftBlank", () => {
         video_url: "",
         first_name: "",
         last_name: "",
-        email: "",
-        phone: "",
         location: "",
         portfolio_url: "",
         linkedin_url: "",
@@ -486,8 +469,6 @@ describe("isCreateApplicationDraftBlank", () => {
         video_url: "",
         first_name: "",
         last_name: "",
-        email: "",
-        phone: "",
         location: "",
         portfolio_url: "",
         linkedin_url: "",
@@ -521,8 +502,6 @@ describe("isCreateApplicationDraftBlank", () => {
         video_url: "",
         first_name: "",
         last_name: "",
-        email: "",
-        phone: "",
         location: "",
         portfolio_url: "",
         linkedin_url: "",
@@ -556,8 +535,6 @@ describe("isCreateApplicationDraftBlank", () => {
         video_url: "",
         first_name: "",
         last_name: "",
-        email: "",
-        phone: "",
         location: "",
         portfolio_url: "",
         linkedin_url: "",
@@ -604,8 +581,6 @@ describe("load/save/clearCreateApplicationDraft", () => {
         video_url: "",
         first_name: "",
         last_name: "",
-        email: "",
-        phone: "",
         location: "",
         portfolio_url: "",
         linkedin_url: "",
@@ -643,8 +618,6 @@ describe("load/save/clearCreateApplicationDraft", () => {
         video_url: "",
         first_name: "",
         last_name: "",
-        email: "",
-        phone: "",
         location: "",
         portfolio_url: "",
         linkedin_url: "",
@@ -735,8 +708,6 @@ describe("load/save/clearCreateApplicationDraft", () => {
       video_url: "",
       first_name: "Ada",
       last_name: "Lovelace",
-      email: "ada@example.com",
-      phone: "",
       location: "London",
       portfolio_url: "",
       linkedin_url: "",

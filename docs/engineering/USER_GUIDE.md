@@ -99,7 +99,7 @@ If the application was **archived** or **deleted** (or the link is invalid / mis
 
 | Who           | What they can do                                                                                                                                                                                                        |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Candidate** | Sign up, sign in, edit profile (name, location, portfolio, LinkedIn), create applications (company, role, CV, video, candidate toggles), edit or archive or delete applications, copy shareable links, see view counts. |
-| **Recruiter** | Open shareable link (no login), see candidate name/location/portfolio/LinkedIn when shared, view CV and video pitch.                                                                                                    |
+| **Candidate** | Sign up, sign in, edit profile (name, email, phone, location, portfolio, LinkedIn), create applications (company, role, CV, video, candidate toggles), edit or archive or delete applications, copy shareable links, see view counts. |
+| **Recruiter** | Open shareable link (no login), see candidate name/email/phone/location/portfolio/LinkedIn when shared, view CV and video pitch.                                                                                                    |
 
 For setup and technical details, see [README.md](../../README.md), [ARCHITECTURE.md](../architecture/ARCHITECTURE.md), and [API_REFERENCE.md](../architecture/API_REFERENCE.md).

@@ -20,9 +20,14 @@ export type PriorApplicationVideo = {
   video_url: string;
 };
 
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 /**
  * Lightweight prior YouTube URLs for the create/edit reuse dropdown.
  * Selects only id / company / role / video_url — no profile lookup, no R2.
+ * Optional `excludeId` skips the application being edited so the list still
+ * returns up to five other videos.
  */
 export async function GET(request: NextRequest) {
   const rate = await checkRateLimit(request, DEFAULT_API_RATE_LIMIT);
@@ -33,13 +38,23 @@ export async function GET(request: NextRequest) {
   const { user } = auth;
 
   try {
+    const excludeRaw = request.nextUrl.searchParams.get("excludeId")?.trim();
+    const excludeId =
+      excludeRaw && UUID_RE.test(excludeRaw) ? excludeRaw : null;
+
     const supabase = await createClient();
-    const { data, error } = await supabase
+    let query = supabase
       .from("applications")
       .select("id, company, role, video_url")
       .eq("user_id", user.id)
       .not("video_url", "is", null)
-      .neq("video_url", "")
+      .neq("video_url", "");
+
+    if (excludeId) {
+      query = query.neq("id", excludeId);
+    }
+
+    const { data, error } = await query
       .order("created_at", { ascending: false })
       .limit(PRIOR_APPLICATION_VIDEOS_LIMIT);
 

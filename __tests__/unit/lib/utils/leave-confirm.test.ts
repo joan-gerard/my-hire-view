@@ -45,8 +45,6 @@ describe("leaveRelevantDraftSnapshot", () => {
     video_url: "",
     first_name: "Ada",
     last_name: "",
-    email: "",
-    phone: "",
     location: "",
     portfolio_url: "",
     linkedin_url: "",

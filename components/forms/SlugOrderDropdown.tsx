@@ -47,7 +47,10 @@ export default function SlugOrderDropdown({
   }, [open]);
 
   const choose = (next: SlugSegmentOrder) => {
-    onChange(next);
+    // Same value must not notify the parent — re-selecting clears a custom ending.
+    if (next !== value) {
+      onChange(next);
+    }
     setOpen(false);
     // Choosing unmounts the option that may have held focus — return to trigger.
     queueMicrotask(() => {

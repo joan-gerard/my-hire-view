@@ -43,11 +43,10 @@ export type CreateApplicationDraft = {
   video_url: string;
   first_name: string;
   last_name: string;
-  email: string;
-  phone: string;
   location: string;
   portfolio_url: string;
   linkedin_url: string;
+  /** Show/hide flags only — contact values stay on the profile, not in localStorage. */
   include: CreateApplicationDraftInclude;
   slugSegmentOrder: "company_role" | "role_company";
   slugManuallyEdited: boolean;
@@ -155,13 +154,17 @@ function isCvMode(value: unknown): value is ApplicationCvType {
 }
 
 function defaultIncludeFromValues(
-  draft: Pick<CreateApplicationDraftInput, CreateApplicationDraftFieldKey>,
+  draft: Pick<
+    CreateApplicationDraftInput,
+    "first_name" | "last_name" | "location" | "portfolio_url" | "linkedin_url"
+  >,
 ): CreateApplicationDraftInclude {
   return {
     first_name: draft.first_name.trim() !== "",
     last_name: draft.last_name.trim() !== "",
-    email: draft.email.trim() !== "",
-    phone: draft.phone.trim() !== "",
+    // Email/phone values are not drafted; flags default off without a baseline.
+    email: false,
+    phone: false,
     location: draft.location.trim() !== "",
     portfolio_url: draft.portfolio_url.trim() !== "",
     linkedin_url: draft.linkedin_url.trim() !== "",
@@ -219,10 +222,7 @@ export function parseCreateApplicationDraft(
   const location = str("location");
   const portfolio_url = str("portfolio_url");
   const linkedin_url = str("linkedin_url");
-  const email =
-    str("email") ?? (version < 3 ? "" : null);
-  const phone =
-    str("phone") ?? (version < 3 ? "" : null);
+  // Legacy drafts may still carry email/phone strings — ignore (not restored).
   if (
     company === null ||
     role === null ||
@@ -232,9 +232,7 @@ export function parseCreateApplicationDraft(
     last_name === null ||
     location === null ||
     portfolio_url === null ||
-    linkedin_url === null ||
-    email === null ||
-    phone === null
+    linkedin_url === null
   ) {
     return null;
   }
@@ -286,8 +284,6 @@ export function parseCreateApplicationDraft(
     video_url,
     first_name,
     last_name,
-    email,
-    phone,
     location,
     portfolio_url,
     linkedin_url,
@@ -387,8 +383,6 @@ export function saveCreateApplicationDraft(
       video_url: draft.video_url,
       first_name: draft.first_name,
       last_name: draft.last_name,
-      email: draft.email,
-      phone: draft.phone,
       location: draft.location,
       portfolio_url: draft.portfolio_url,
       linkedin_url: draft.linkedin_url,

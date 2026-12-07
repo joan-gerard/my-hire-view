@@ -106,7 +106,10 @@ export default function YouTubeUrlInput({
     async function loadPriorVideos() {
       try {
         // Light endpoint: last few apps with a video — no résumé HeadObject work.
-        const res = await fetch("/api/applications/prior-videos", {
+        const priorUrl = excludeApplicationId
+          ? `/api/applications/prior-videos?excludeId=${encodeURIComponent(excludeApplicationId)}`
+          : "/api/applications/prior-videos";
+        const res = await fetch(priorUrl, {
           credentials: "include",
         });
         if (!res.ok || cancelled) return;
@@ -121,13 +124,6 @@ export default function YouTubeUrlInput({
         const rows = Array.isArray(json.data) ? json.data : [];
         const byVideoId = new Map<string, PriorVideoOption>();
         for (const row of rows) {
-          if (
-            excludeApplicationId &&
-            typeof row.id === "string" &&
-            row.id === excludeApplicationId
-          ) {
-            continue;
-          }
           const url =
             typeof row.video_url === "string" ? row.video_url.trim() : "";
           if (!url) continue;
