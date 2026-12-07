@@ -32,6 +32,8 @@ function sampleDraft(
     include: {
       first_name: true,
       last_name: true,
+      email: false,
+      phone: false,
       location: false,
       portfolio_url: false,
       linkedin_url: false,
@@ -43,7 +45,7 @@ function sampleDraft(
     cvMode: "primary",
     cvModeUserChosen: false,
     selectedPrimaryId: "cv-1",
-    use_original_cv_filename: true,
+    use_original_cv_filename: false,
     ...overrides,
   };
 }
@@ -102,7 +104,7 @@ describe("parseCreateApplicationDraft", () => {
     };
     delete (v1Tailored as { cvModeUserChosen?: boolean }).cvModeUserChosen;
     const tailored = parseCreateApplicationDraft(v1Tailored);
-    expect(tailored?.v).toBe(2);
+    expect(tailored?.v).toBe(CREATE_APPLICATION_DRAFT_VERSION);
     expect(tailored?.cvModeUserChosen).toBe(true);
 
     const v1Primary = {
@@ -122,8 +124,31 @@ describe("parseCreateApplicationDraft", () => {
     };
     delete (v1 as { slugSegmentOrder?: string }).slugSegmentOrder;
     const parsed = parseCreateApplicationDraft(v1);
-    expect(parsed?.v).toBe(2);
+    expect(parsed?.v).toBe(CREATE_APPLICATION_DRAFT_VERSION);
     expect(parsed?.slugSegmentOrder).toBe("company_role");
+  });
+
+  it("migrates v2 drafts without email/phone include keys and drops legacy contact values", () => {
+    const v2Include = {
+      first_name: true,
+      last_name: true,
+      location: false,
+      portfolio_url: false,
+      linkedin_url: false,
+    };
+    const v2 = {
+      ...sampleDraft(),
+      v: 2 as const,
+      include: v2Include,
+      email: "legacy@example.com",
+      phone: "+1 555 0100",
+    };
+    const parsed = parseCreateApplicationDraft(v2);
+    expect(parsed?.v).toBe(CREATE_APPLICATION_DRAFT_VERSION);
+    expect(parsed).not.toHaveProperty("email");
+    expect(parsed).not.toHaveProperty("phone");
+    expect(parsed?.include.email).toBe(false);
+    expect(parsed?.include.phone).toBe(false);
   });
 
   it("rejects wrong version, corrupt include, expired, and future-dated drafts", () => {
@@ -165,6 +190,8 @@ describe("isCreateApplicationDraftBlank", () => {
         include: {
           first_name: false,
           last_name: false,
+          email: false,
+          phone: false,
           location: false,
           portfolio_url: false,
           linkedin_url: false,
@@ -176,7 +203,7 @@ describe("isCreateApplicationDraftBlank", () => {
         cvMode: "primary",
         cvModeUserChosen: false,
         selectedPrimaryId: null,
-        use_original_cv_filename: true,
+        use_original_cv_filename: false,
       }),
     ).toBe(true);
   });
@@ -196,6 +223,8 @@ describe("isCreateApplicationDraftBlank", () => {
         include: {
           first_name: false,
           last_name: false,
+          email: false,
+          phone: false,
           location: false,
           portfolio_url: false,
           linkedin_url: false,
@@ -207,7 +236,7 @@ describe("isCreateApplicationDraftBlank", () => {
         cvMode: "primary",
         cvModeUserChosen: false,
         selectedPrimaryId: null,
-        use_original_cv_filename: true,
+        use_original_cv_filename: false,
       }),
     ).toBe(true);
   });
@@ -227,6 +256,8 @@ describe("isCreateApplicationDraftBlank", () => {
         include: {
           first_name: false,
           last_name: false,
+          email: false,
+          phone: false,
           location: false,
           portfolio_url: false,
           linkedin_url: false,
@@ -238,7 +269,7 @@ describe("isCreateApplicationDraftBlank", () => {
         cvMode: "primary",
         cvModeUserChosen: false,
         selectedPrimaryId: null,
-        use_original_cv_filename: true,
+        use_original_cv_filename: false,
       }),
     ).toBe(false);
   });
@@ -258,6 +289,8 @@ describe("isCreateApplicationDraftBlank", () => {
         include: {
           first_name: false,
           last_name: false,
+          email: false,
+          phone: false,
           location: false,
           portfolio_url: false,
           linkedin_url: false,
@@ -269,12 +302,45 @@ describe("isCreateApplicationDraftBlank", () => {
         cvMode: "primary",
         cvModeUserChosen: false,
         selectedPrimaryId: "cv-auto",
-        use_original_cv_filename: true,
+        use_original_cv_filename: false,
       }),
     ).toBe(true);
   });
 
-  it("keeps drafts with personal-only progress or explicit CV choice", () => {
+  it("ignores profile-prefilled About you text as blank", () => {
+    expect(
+      isCreateApplicationDraftBlank({
+        company: "",
+        role: "",
+        slug: "",
+        video_url: "",
+        first_name: "Ada",
+        last_name: "Lovelace",
+        location: "London",
+        portfolio_url: "https://example.com",
+        linkedin_url: "https://linkedin.com/in/ada",
+        include: {
+          first_name: true,
+          last_name: true,
+          email: false,
+          phone: false,
+          location: true,
+          portfolio_url: true,
+          linkedin_url: true,
+        },
+        slugSegmentOrder: "company_role",
+        slugManuallyEdited: false,
+        showProfilePicture: true,
+        showProfilePictureUserChosen: false,
+        cvMode: "primary",
+        cvModeUserChosen: false,
+        selectedPrimaryId: null,
+        use_original_cv_filename: false,
+      }),
+    ).toBe(true);
+  });
+
+  it("keeps a draft when About you show/hide differs from the default", () => {
     expect(
       isCreateApplicationDraftBlank({
         company: "",
@@ -283,12 +349,14 @@ describe("isCreateApplicationDraftBlank", () => {
         video_url: "",
         first_name: "Ada",
         last_name: "",
-        location: "",
+        location: "London",
         portfolio_url: "",
         linkedin_url: "",
         include: {
           first_name: true,
           last_name: false,
+          email: false,
+          phone: false,
           location: false,
           portfolio_url: false,
           linkedin_url: false,
@@ -300,10 +368,68 @@ describe("isCreateApplicationDraftBlank", () => {
         cvMode: "primary",
         cvModeUserChosen: false,
         selectedPrimaryId: null,
-        use_original_cv_filename: true,
+        use_original_cv_filename: false,
       }),
     ).toBe(false);
+  });
 
+  it("treats Profile Hidden-with-value as blank when includeBaseline matches", () => {
+    const hiddenWithValue = {
+      company: "",
+      role: "",
+      slug: "",
+      video_url: "",
+      first_name: "Ada",
+      last_name: "Lovelace",
+      location: "London",
+      portfolio_url: "https://example.com",
+      linkedin_url: "https://linkedin.com/in/ada",
+      include: {
+        first_name: true,
+        last_name: true,
+        email: false,
+        phone: false,
+        location: false,
+        portfolio_url: false,
+        linkedin_url: false,
+      },
+      slugSegmentOrder: "company_role" as const,
+      slugManuallyEdited: false,
+      showProfilePicture: true,
+      showProfilePictureUserChosen: false,
+      cvMode: "primary" as const,
+      cvModeUserChosen: false,
+      selectedPrimaryId: null,
+      use_original_cv_filename: false,
+    };
+    const profileBaseline = {
+      first_name: true,
+      last_name: true,
+      email: false,
+      phone: false,
+      location: false,
+      portfolio_url: false,
+      linkedin_url: false,
+    };
+
+    // No baseline treats filled location, portfolio, and LinkedIn as progress
+    // even when those include flags are false. The fixture has no email or phone.
+    expect(isCreateApplicationDraftBlank(hiddenWithValue)).toBe(false);
+    expect(
+      isCreateApplicationDraftBlank(hiddenWithValue, profileBaseline),
+    ).toBe(true);
+    expect(
+      isCreateApplicationDraftBlank(
+        {
+          ...hiddenWithValue,
+          include: { ...hiddenWithValue.include, email: true },
+        },
+        profileBaseline,
+      ),
+    ).toBe(false);
+  });
+
+  it("keeps drafts with explicit CV choice", () => {
     expect(
       isCreateApplicationDraftBlank({
         company: "",
@@ -318,6 +444,8 @@ describe("isCreateApplicationDraftBlank", () => {
         include: {
           first_name: false,
           last_name: false,
+          email: false,
+          phone: false,
           location: false,
           portfolio_url: false,
           linkedin_url: false,
@@ -329,7 +457,7 @@ describe("isCreateApplicationDraftBlank", () => {
         cvMode: "tailored",
         cvModeUserChosen: true,
         selectedPrimaryId: null,
-        use_original_cv_filename: true,
+        use_original_cv_filename: false,
       }),
     ).toBe(false);
 
@@ -348,6 +476,8 @@ describe("isCreateApplicationDraftBlank", () => {
         include: {
           first_name: false,
           last_name: false,
+          email: false,
+          phone: false,
           location: false,
           portfolio_url: false,
           linkedin_url: false,
@@ -357,6 +487,39 @@ describe("isCreateApplicationDraftBlank", () => {
         showProfilePicture: true,
         showProfilePictureUserChosen: false,
         cvMode: "tailored",
+        cvModeUserChosen: false,
+        selectedPrimaryId: null,
+        use_original_cv_filename: false,
+      }),
+    ).toBe(true);
+  });
+
+  it("treats legacy Original name on as blank when nothing else changed", () => {
+    expect(
+      isCreateApplicationDraftBlank({
+        company: "",
+        role: "",
+        slug: "",
+        video_url: "",
+        first_name: "",
+        last_name: "",
+        location: "",
+        portfolio_url: "",
+        linkedin_url: "",
+        include: {
+          first_name: false,
+          last_name: false,
+          email: false,
+          phone: false,
+          location: false,
+          portfolio_url: false,
+          linkedin_url: false,
+        },
+        slugSegmentOrder: "company_role",
+        slugManuallyEdited: false,
+        showProfilePicture: true,
+        showProfilePictureUserChosen: false,
+        cvMode: "primary",
         cvModeUserChosen: false,
         selectedPrimaryId: null,
         use_original_cv_filename: true,
@@ -379,6 +542,8 @@ describe("isCreateApplicationDraftBlank", () => {
         include: {
           first_name: false,
           last_name: false,
+          email: false,
+          phone: false,
           location: false,
           portfolio_url: false,
           linkedin_url: false,
@@ -390,7 +555,7 @@ describe("isCreateApplicationDraftBlank", () => {
         cvMode: "primary",
         cvModeUserChosen: false,
         selectedPrimaryId: null,
-        use_original_cv_filename: true,
+        use_original_cv_filename: false,
       }),
     ).toBe(false);
   });
@@ -423,6 +588,45 @@ describe("load/save/clearCreateApplicationDraft", () => {
         include: {
           first_name: false,
           last_name: false,
+          email: false,
+          phone: false,
+          location: false,
+          portfolio_url: false,
+          linkedin_url: false,
+        },
+        slugSegmentOrder: "company_role",
+        slugManuallyEdited: false,
+        showProfilePicture: true,
+        showProfilePictureUserChosen: false,
+        cvMode: "primary",
+        cvModeUserChosen: false,
+        selectedPrimaryId: null,
+        use_original_cv_filename: false,
+      },
+      storage,
+    );
+    expect(storage.getItem(key!)).toBeNull();
+
+    // Legacy empty drafts defaulted Original name on — still drop on load.
+    storage.setItem(
+      key!,
+      JSON.stringify({
+        v: 3,
+        savedAt: new Date().toISOString(),
+        company: "",
+        role: "",
+        slug: "",
+        video_url: "",
+        first_name: "",
+        last_name: "",
+        location: "",
+        portfolio_url: "",
+        linkedin_url: "",
+        include: {
+          first_name: false,
+          last_name: false,
+          email: false,
+          phone: false,
           location: false,
           portfolio_url: false,
           linkedin_url: false,
@@ -435,9 +639,9 @@ describe("load/save/clearCreateApplicationDraft", () => {
         cvModeUserChosen: false,
         selectedPrimaryId: null,
         use_original_cv_filename: true,
-      },
-      storage,
+      }),
     );
+    expect(loadCreateApplicationDraft(key!, storage)).toBeNull();
     expect(storage.getItem(key!)).toBeNull();
 
     saveCreateApplicationDraft(key!, sampleDraft(), storage);
@@ -451,5 +655,106 @@ describe("load/save/clearCreateApplicationDraft", () => {
     const storage = memoryStorage({ [key!]: "{not-json" });
     expect(loadCreateApplicationDraft(key!, storage)).toBeNull();
     expect(storage.getItem(key!)).toBeNull();
+  });
+
+  it("removes profile-only drafts on load so leave confirm stays quiet", () => {
+    const key = createApplicationDraftStorageKey("user-3");
+    expect(key).not.toBeNull();
+    const profileOnly = sampleDraft({
+      company: "",
+      role: "",
+      slug: "",
+      video_url: "",
+      first_name: "Ada",
+      last_name: "Lovelace",
+      location: "London",
+      portfolio_url: "",
+      linkedin_url: "",
+      include: {
+        first_name: true,
+        last_name: true,
+        email: false,
+        phone: false,
+        location: true,
+        portfolio_url: false,
+        linkedin_url: false,
+      },
+      selectedPrimaryId: null,
+      cvModeUserChosen: false,
+    });
+    const storage = memoryStorage({
+      [key!]: JSON.stringify(profileOnly),
+    });
+    expect(loadCreateApplicationDraft(key!, storage)).toBeNull();
+    expect(storage.getItem(key!)).toBeNull();
+  });
+
+  it("does not persist or restore Hidden-with-value when includeBaseline matches", () => {
+    const key = createApplicationDraftStorageKey("user-4");
+    expect(key).not.toBeNull();
+    const storage = memoryStorage();
+    const profileBaseline = {
+      first_name: true,
+      last_name: true,
+      email: false,
+      phone: false,
+      location: true,
+      portfolio_url: false,
+      linkedin_url: false,
+    };
+    const untouchedHiddenEmail = {
+      company: "",
+      role: "",
+      slug: "",
+      video_url: "",
+      first_name: "Ada",
+      last_name: "Lovelace",
+      location: "London",
+      portfolio_url: "",
+      linkedin_url: "",
+      include: {
+        first_name: true,
+        last_name: true,
+        email: false,
+        phone: false,
+        location: true,
+        portfolio_url: false,
+        linkedin_url: false,
+      },
+      slugSegmentOrder: "company_role" as const,
+      slugManuallyEdited: false,
+      showProfilePicture: true,
+      showProfilePictureUserChosen: false,
+      cvMode: "primary" as const,
+      cvModeUserChosen: false,
+      selectedPrimaryId: null,
+      use_original_cv_filename: false,
+    };
+
+    saveCreateApplicationDraft(
+      key!,
+      untouchedHiddenEmail,
+      storage,
+      profileBaseline,
+    );
+    expect(storage.getItem(key!)).toBeNull();
+
+    const storageWithStale = memoryStorage({
+      [key!]: JSON.stringify(
+        sampleDraft({
+          ...untouchedHiddenEmail,
+          savedAt: new Date().toISOString(),
+        }),
+      ),
+    });
+    expect(
+      loadCreateApplicationDraft(
+        key!,
+        storageWithStale,
+        Date.now(),
+        profileBaseline,
+      ),
+    ).toBeNull();
+    expect(storageWithStale.getItem(key!)).toBeNull();
   });
 });

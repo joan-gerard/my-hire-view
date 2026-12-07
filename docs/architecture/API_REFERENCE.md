@@ -12,6 +12,7 @@ Each endpoint lists **What works** (practices already in place). Open follow-ups
 - [Applications](#applications)
   - [GET applications](#get-applications) — `GET /api/applications`
   - [GET application status counts](#get-application-status-counts) — `GET /api/applications/counts`
+  - [GET prior application videos](#get-prior-application-videos) — `GET /api/applications/prior-videos`
   - [POST applications](#post-applications) — `POST /api/applications`
   - [PUT applications](#put-applications) — `PUT /api/applications`
   - [DELETE applications](#delete-applications) — `DELETE /api/applications`
@@ -28,6 +29,8 @@ Each endpoint lists **What works** (practices already in place). Open follow-ups
 - [Slugs](#slugs)
   - [POST slug](#post-slug) — `POST /api/slug`
   - [POST slug validate](#post-slug-validate) — `POST /api/slug/validate`
+- [YouTube](#youtube)
+  - [GET YouTube preview](#get-youtube-preview) — `GET /api/youtube/preview`
 - [Uploads](#uploads)
   - [POST upload CV](#post-upload-cv) — `POST /api/upload`
   - [POST upload profile picture](#post-upload-profile-picture) — `POST /api/upload/profile-picture`
@@ -63,7 +66,7 @@ Cross-cutting already in place on many routes: schema validation at the boundary
 
 `GET /api/applications`
 
-List the authenticated user’s applications (newest first), paginated. Returns only the fields the admin dashboard uses (search, card status, insights, archive/delete/edit links, share URLs) — not CV/video/candidate/profile columns. Each item includes `public_id` for building share links (`/view/{public_id}/{slug}`). `public_id` is resolved read-only: valid `profiles.public_id` if present; Auth `user_metadata` only when **no** profiles row exists (never falls back to Auth when the row’s id is invalid — that can be another user’s id). This endpoint does **not** create a profiles row. When unresolved, `public_id` is `null` and the dashboard disables share/view actions (avoids `/view//…` and cross-user links).
+List the authenticated user’s applications (newest first), paginated. Returns the fields the admin dashboard uses (search, card status, insights, archive/delete/edit links, share URLs) plus the F40 publish-completeness fields (`video_url`, names, `cv_type`, `primary_cv_id`, and visible contact `email` / `phone` / `linkedin_url`) so draft cards can gate **Publish**. Each item includes `public_id` for building share links (`/view/{public_id}/{slug}`). `public_id` is resolved read-only: valid `profiles.public_id` if present; Auth `user_metadata` only when **no** profiles row exists (never falls back to Auth when the row’s id is invalid — that can be another user’s id). This endpoint does **not** create a profiles row. When unresolved, `public_id` is `null` and the dashboard disables share/view actions (avoids `/view//…` and cross-user links).
 
 - **Auth:** Required
 - **Rate limit:** Default (60/min)
@@ -88,6 +91,14 @@ List the authenticated user’s applications (newest first), paginated. Returns 
       "status": "active",
       "archived_at": null,
       "cv_url": "https://pub.example/cvs/…",
+      "video_url": "https://youtube.com/watch?v=…",
+      "first_name": "Ada",
+      "last_name": "Lovelace",
+      "cv_type": "tailored",
+      "primary_cv_id": null,
+      "email": "ada@example.com",
+      "phone": null,
+      "linkedin_url": "https://linkedin.com/in/ada",
       "cv_exists": true,
       "profile_picture_missing": false,
       "view_count": 12,
@@ -112,8 +123,16 @@ List the authenticated user’s applications (newest first), paginated. Returns 
 | `data[].role`           | `string`                                | Card title + search                                |
 | `data[].status`         | `"active"` \| `"draft"` \| `"archived"` | Card status                                        |
 | `data[].archived_at`    | `string` (ISO) \| `null`                | Set when archived; retention clock                 |
-| `data[].cv_url`         | `string`                                | Used for `cv_exists` check                         |
-| `data[].cv_exists`      | `boolean`                               | Dashboard “CV missing” badge when **false**. URLs outside our R2 public base default to **true** (unchecked). |
+| `data[].cv_url`         | `string` \| `null`                      | Used for `cv_exists` check + publish gate          |
+| `data[].video_url`      | `string`                                | Publish gate (YouTube intro)                       |
+| `data[].first_name`     | `string` \| `null`                      | Publish gate                                       |
+| `data[].last_name`      | `string` \| `null`                      | Publish gate                                       |
+| `data[].cv_type`        | `"primary"` \| `"tailored"` \| omitted  | Publish gate with `primary_cv_id`                  |
+| `data[].primary_cv_id`  | `string` \| `null`                      | Publish gate when `cv_type` is primary             |
+| `data[].email`          | `string` \| `null`                      | Publish gate (visible contact; null = hidden)     |
+| `data[].phone`          | `string` \| `null`                      | Publish gate (visible contact; null = hidden)     |
+| `data[].linkedin_url`   | `string` \| `null`                      | Publish gate (visible contact; null = hidden)     |
+| `data[].cv_exists`      | `boolean` (omitted if no `cv_url`)      | Dashboard “CV missing” badge when **false** (URL set but object gone). Omitted when the app has no résumé yet (incomplete draft). URLs outside our R2 public base default to **true** (unchecked). |
 | `data[].profile_picture_missing` | `boolean`                        | Dashboard “Picture missing” badge when **true** (`show_profile_picture` on the row but no live `profiles.profile_picture_url`). |
 | `data[].view_count`     | `number`                                | Status icon + insights                             |
 | `data[].download_count` | `number`                                | Insights                                           |
@@ -122,7 +141,6 @@ List the authenticated user’s applications (newest first), paginated. Returns 
 | `meta.limit`            | `number`                                | Echo of applied page size                          |
 | `meta.offset`           | `number`                                | Echo of applied offset                             |
 | `meta.total`            | `number`                                | Total matching rows (after `q`, before page slice) |
-
 TypeScript: `ApplicationListItem`, `ApplicationListResponse`, `APPLICATION_LIST_DEFAULT_LIMIT` / `APPLICATION_LIST_MAX_LIMIT` in `lib/types/application.ts` (projection: `APPLICATION_LIST_SELECT`).
 
 **What works**
@@ -162,6 +180,41 @@ One snapshot of the authenticated user’s application tallies for the dashboard
 | `data.draft` | `number` | Not visible to recruiters |
 | `data.archived` | `number` | Hidden from recruiters |
 
+---
+
+### GET prior application videos
+
+`GET /api/applications/prior-videos`
+
+Lightweight list for the create/edit **Reuse a video** dropdown. Returns up to **5** YouTube videos from the authenticated user’s recent applications. The query reads a wider set of non-empty `video_url` rows, drops URLs that are not YouTube, then slices to five — so a Vimeo URL does not take a slot. Selects only `id`, `company`, `role`, `video_url` — no profile lookup and **no** R2 `HeadObject` (unlike `GET /api/applications`). Prefer this over the dashboard list for video reuse. Optional `excludeId` (UUID) skips that application so edit still gets a full five others.
+
+- **Auth:** Required
+- **Rate limit:** Default (60/min)
+- **Query:** optional `excludeId` (UUID) — ignored when missing or not a UUID
+- **Errors:** `401` `{ error: "Unauthorized" }`; `429`; `500` `{ error: string }`
+
+**Success — `200`**
+
+```json
+{
+  "data": [
+    {
+      "id": "uuid",
+      "company": "Acme",
+      "role": "Engineer",
+      "video_url": "https://www.youtube.com/watch?v=…"
+    }
+  ]
+}
+```
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `data[].id` | `string` (UUID) | Application id (pass `excludeId` on edit so this list omits the current app) |
+| `data[].company` | `string` | Label for the reuse menu |
+| `data[].role` | `string` | Label for the reuse menu |
+| `data[].video_url` | `string` | Trimmed non-empty YouTube URL |
+
 **What works**
 
 - Single HTTP request and a consistent snapshot across the four tallies.
@@ -180,11 +233,11 @@ One snapshot of the authenticated user’s application tallies for the dashboard
 
 `POST /api/applications`
 
-Create an application. Candidate fields fall back to the user’s profile when omitted. Stores `show_profile_picture` only (avatar URL is read live from the profile on public view).
+Create an application. Candidate fields fall back to the user’s profile when omitted. Omitted `email` / `phone` also respect profile `default_show_email` / `default_show_phone` (hidden → store null). If the profile row is missing or the lookup fails, omitted email and phone are stored as null — the account email is not used. Stores `show_profile_picture` only (avatar URL is read live from the profile on public view).
 
 - **Auth:** Required
 - **Rate limit:** Default (60/min)
-- **Body** (`ApplicationCreateInput`): `company`, `role`, `slug`, `cv_url`, `video_url` (required); optional `status` (`"active"` \| `"draft"` \| `"archived"`, **default `"draft"`** — F16-050), `cv_type` (`"primary"` | `"tailored"`, default `"tailored"`), `primary_cv_id` (required when `cv_type` is `"primary"`), `first_name`, `last_name`, `location`, `portfolio_url`, `linkedin_url`, `slugSegmentOrder` (`"company_role"` | `"role_company"` → stored as `slug_segment_order`, default `company_role`), `cv_filename`, `use_original_cv_filename` (default `true`), `show_profile_picture`
+- **Body** (`ApplicationCreateInput`): `company`, `role`, `slug` (required); `cv_url` optional/`null`, `video_url` optional/`""` on draft; optional `status` (`"active"` \| `"draft"` \| `"archived"`, **default `"draft"`** — F16-050). Creating as `"active"` must pass the publish completeness gate (names, résumé, YouTube, and at least one visible non-empty email, phone, or LinkedIn value). Also: `cv_type` (`"primary"` | `"tailored"`, default `"tailored"`), `primary_cv_id` (required when `cv_type` is `"primary"`), `first_name`, `last_name`, `location`, `portfolio_url`, `linkedin_url`, `email`, `phone`, `slugSegmentOrder` (`"company_role"` | `"role_company"` → stored as `slug_segment_order`, default `company_role`), `cv_filename`, `use_original_cv_filename` (omitted body defaults to `true`; the form defaults to `false` and sends `true` when Original name is on), `show_profile_picture`
 - **Success:** `201` `{ data: Application }`
 - **Errors:** `400` schema validation / insert / primary CV missing; `401`; `409` slug taken (`validateSlugForApplication` or unique constraint) or tailored `cv_url` already used; `429`; `500` unexpected failures
 
@@ -193,7 +246,7 @@ Create an application. Candidate fields fall back to the user’s profile when o
 - Auth required; inserts always set `user_id` from the session (not the client body).
 - Rate limited.
 - Dedicated `withAuth` → **401**; unexpected failures → **500** with server log (not mislabeled as unauthorized).
-- **Schema validation** (`applicationCreateSchema` in `lib/validation/application.ts`): required trimmed strings; http(s) URLs for `cv_url` / `video_url` / optional portfolio / LinkedIn; slug format via `validateSlugFormat`; enums/booleans; rejects unexpected keys; `primary_cv_id` UUID required when `cv_type` is `"primary"`. Invalid bodies return clear **400** `{ error }` before any insert.
+- **Schema validation** (`applicationCreateSchema` in `lib/validation/application.ts`): company / role / slug required; `cv_url` nullable; `video_url` may be empty; http(s) when URLs are present; slug format via `validateSlugFormat`; enums/booleans; rejects unexpected keys; `primary_cv_id` UUID required when `cv_type` is `"primary"`. Invalid bodies return clear **400** `{ error }` before any insert. Publish / active updates use `getApplicationPublishBlockers`.
 - Profile snapshot / fallback for candidate fields keeps recruiter data on the application row.
 - Avatar preference is a boolean only — no denormalized picture URL on the application row.
 - **Primary CV:** when `cv_type` is `"primary"`, `primary_cv_id` must reference a row in the caller’s `primary_cvs` library; `cv_url` is resolved from that library row (client may send the same URL for convenience). **DB backstop (B3-042):** trigger `applications_primary_cv_same_user` rejects inserts/updates where `primary_cv_id` is not owned by the same `user_id`; trigger `primary_cvs_user_id_immutable` rejects any change to `primary_cvs.user_id` (keeps the id-only FK with `ON DELETE SET NULL` — a composite FK cannot use `SET NULL` without also nulling `user_id`). Migration `027` also **quarantines** any pre-existing cross-user rows (null FK, `status = draft`, scrub `cv_url` to a per-row sentinel so tailored uniqueness from `026` is preserved) so public pages cannot keep serving a stolen PDF URL.
@@ -213,7 +266,7 @@ Update an application owned by the current user. Replacing a tailored `cv_url` d
 
 - **Auth:** Required
 - **Rate limit:** Default (60/min)
-- **Body** (`ApplicationUpdateInput`, Zod `applicationUpdateSchema`): `id` (UUID, required) plus optional partial fields (`company`, `role`, `slug`, `cv_url`, `video_url`, `status`, `cv_type`, `primary_cv_id`, candidate fields, `slugSegmentOrder`, `cv_filename`, `use_original_cv_filename`, `show_profile_picture`). Unexpected keys → **400**. Setting `status` to `archived` sets `archived_at` (resets clock); `active`/`draft` clears `archived_at`.
+- **Body** (`ApplicationUpdateInput`, Zod `applicationUpdateSchema`): `id` (UUID, required) plus optional partial fields (`company`, `role`, `slug`, `cv_url`, `video_url`, `status`, `cv_type`, `primary_cv_id`, candidate fields including `email` / `phone`, `slugSegmentOrder`, `cv_filename`, `use_original_cv_filename`, `show_profile_picture`). Unexpected keys → **400**. Setting `status` to `archived` sets `archived_at` (resets clock); `active`/`draft` clears `archived_at`.
 - **Success:** `200` `{ data: Application }`
 - **Errors:** `400` schema / insert-style validation / primary CV missing; `401`; `404` if missing or not owned; `409` slug collision or tailored `cv_url` already used; `429`; `500` unexpected failures
 
@@ -403,18 +456,20 @@ Return the current user’s profile. **Read-only** — does not create a row. If
 
 `PUT /api/profile`
 
-Upsert profile fields (row usually already exists from signup). Requires non-empty `first_name` and `last_name` (after merge with existing — so picture-only updates work). Omitted names and `public_id` are seeded from Auth `user_metadata` when present and the profiles value is missing/blank (C3-026), so a picture-only PUT from `/admin/new` can create or repair the row. Names introduced by this request (body or metadata seed) must satisfy the **100**-character max; an existing over-long stored name is preserved so picture-only updates still succeed. Assigns or preserves `public_id`. Body is schema-validated with Zod. When names/`public_id` change **or** Auth `user_metadata` names/`public_id` are already out of sync, syncs Auth `user_metadata` (so a same-name save can repair a prior failed sync — F12-031). When `profile_picture_url` changes, **after** a successful upsert deletes the previous Storage object. When a non-null picture URL is committed, also sweeps other objects in the user’s Storage folder while keeping the committed path (F9-037 / F9-062 — purge is not done on upload). Applications do not store a picture URL copy — they read the live profile URL when `show_profile_picture` is true. See [PROFILE_PICTURE.md](PROFILE_PICTURE.md).
+Upsert profile fields (row usually already exists from signup). Requires non-empty `first_name` and `last_name` (after merge with existing — so picture-only updates work). Omitted names and `public_id` are seeded from Auth `user_metadata` when present and the profiles value is missing/blank (C3-026), so a picture-only PUT from **Profile** (`/admin/profile`) can create or repair the row. Pictures are changed only on Profile — New Application does not upload them. Names introduced by this request (body or metadata seed) must satisfy the **100**-character max; an existing over-long stored name is preserved so picture-only updates still succeed. Assigns or preserves `public_id`. Body is schema-validated with Zod. When names/`public_id` change **or** Auth `user_metadata` names/`public_id` are already out of sync, syncs Auth `user_metadata` (so a same-name save can repair a prior failed sync — F12-031). When `profile_picture_url` changes, **after** a successful upsert deletes the previous Storage object. When a non-null picture URL is committed, also sweeps other objects in the user’s Storage folder while keeping the committed path (F9-037 / F9-062 — purge is not done on upload). Applications do not store a picture URL copy — they read the live profile URL when `show_profile_picture` is true. See [PROFILE_PICTURE.md](PROFILE_PICTURE.md).
 
 - **Auth:** Required
 - **Rate limit:** Default (60/min)
-- **Body** (`ProfileUpdateInput`, Zod `profileUpdateSchema`): Optional `first_name`, `last_name`, `location`, `portfolio_url`, `linkedin_url`, `profile_picture_url` — omit picture field to leave unchanged; `null` to clear. Unexpected keys → **400**. Max lengths: names **100**, location **200**, URLs **2048**. Non-null picture URL must be on the configured Supabase origin (`NEXT_PUBLIC_SUPABASE_URL`) under the caller’s Storage folder.
+- **Body** (`ProfileUpdateInput`, Zod `profileUpdateSchema`): Optional `first_name`, `last_name`, `location`, `portfolio_url`, `linkedin_url`, `profile_picture_url`, `contact_email`, `phone`, `default_show_*` booleans (`email`, `phone`, `profile_picture`, `location`, `linkedin`, `portfolio`), and `collapse_about_you` (boolean; default **true** — collapse About you on applications after the first live app) — omit picture field to leave unchanged; `null` to clear nullable strings. Unexpected keys → **400**. Max lengths: names **100**, location **200**, phone **40**, contact email **254**, URLs **2048**. Non-null picture URL must be on the configured Supabase origin (`NEXT_PUBLIC_SUPABASE_URL`) under the caller’s Storage folder.
 - **Success:** `200` `{ data: Profile }` optionally with `warnings: string[]` (e.g. Storage delete or metadata sync failed)
-- **Errors:** `400` schema / unowned picture URL / missing names / over-long introduced names / upsert error; `401`; `429`; `500`
+- **Errors:** `400` schema / unowned picture URL / missing names / over-long introduced names / no visible contact method when the body includes contact values or any `default_show_*` flag / upsert error; `401`; `429`; `500`
 
 **What works**
 
 - Auth required; upsert keyed by `user_id` (create-on-first-save).
 - Rate limited; Zod validation; ownership check on picture URLs (origin must match `NEXT_PUBLIC_SUPABASE_URL`; path-only lookalikes on other hosts → **400**).
+- Loads the current row before merge. **No row** (`PGRST116`) allows create-on-first-save; any other read error → **500** (does not treat a failed read as an empty profile).
+- Visible-contact check (at least one of email, phone, or LinkedIn filled and shown) runs only when the body includes `contact_email`, `phone`, `linkedin_url`, or a `default_show_*` flag. A `collapse_about_you`-only save is not rejected because contact channels are hidden.
 - Omitted `first_name` / `last_name` / `public_id` are seeded from Auth `user_metadata` when the profiles value is missing or blank (picture-only create/repair); body and metadata-seeded names are capped at **100** characters (legacy over-long stored names are left as-is).
 - Deletes previous Storage object after successful write when the URL changes; picture-changing PUTs are serialized per user on this instance (best-effort); re-reads live URL before cleanup (failed re-read → `warnings`, no false “still clear”); when still current, also purges other folder objects keeping that path (F9); non-picture saves do not purge; surfaces partial failures as `warnings`. Concurrent picture updates may return **429**.
 - No applications fan-out for picture URLs (live profile read on view).
@@ -553,6 +608,26 @@ Check format and uniqueness of a proposed slug **for the current user** (used wh
 
 ---
 
+## YouTube
+
+### GET YouTube preview
+
+`GET /api/youtube/preview?url={youtubeUrl}`
+
+Auth-only helper for create/edit: resolves a YouTube URL to **title** + **thumbnail** via YouTube oEmbed, or reports that the video is private / not embeddable.
+
+**What works**
+
+- Requires auth; rate-limited (**30/min**, namespaced `youtube-preview`).
+- Accepts watch / youtu.be / embed / Shorts URLs on http(s) only (normalized to a watch URL for oEmbed). Non-http schemes such as `ftp://` are rejected the same way application save rejects them.
+- **200** `{ data: { video_id, title, thumbnail_url } }` when oEmbed succeeds (public and unlisted).
+- **422** `{ error, code: "unavailable" }` when YouTube returns 401/403/404 (private or embedding disabled).
+- **400** for missing / non-YouTube URLs; **502** when oEmbed fails for other reasons; **401** / **429** as usual.
+
+**Open work:** Tracked in [Backlog.md](../product/Backlog.md) — do not re-list here.
+
+---
+
 ## Uploads
 
 ### POST upload CV
@@ -600,7 +675,7 @@ Upload a unique avatar object at `{user_id}/{uuid}.{jpg|png|webp}` in the `profi
 - Unique path per upload; folder leftovers / previous object are cleaned on profile URL commit, not on upload.
 - Auth required (dedicated check → **401**); Storage / unexpected failures use `handleApiError` → **500** with a generic client message. Server logs include log-only `meta` (`userId`, file `size`, Storage `status` / `statusCode` as `storageStatus`).
 - Rate limited; JPEG/PNG/WebP MIME + magic-byte / light header checks (JPEG SOI, PNG IHDR, WebP VP8\*); **5 MB** cap. Object extension and `contentType` follow detected bytes, not the client MIME alone.
-- **Client Save UX (F8 / F9-052):** `ProfileForm` and `ProfilePictureModal` share `uploadProfilePictureFile` (30s timeout) + friendly error/warning mapping; Save shows **Uploading…** then **Saving…**. PUT `warnings` are mapped to plain copy (modal stays open until dismissed when a warning is present). `ProfilePictureModal` does not close on backdrop click. While upload/save is in flight, Escape is ignored until the request finishes or times out.
+- **Client Save UX (F8 / F9-052):** `ProfileForm` uses `uploadProfilePictureFile` (30s timeout) + friendly error/warning mapping; Save shows **Uploading…** then **Saving…**. PUT `warnings` are mapped to plain copy. While upload/save is in flight, Escape is ignored until the request finishes or times out. Pictures are changed on Profile, not on New or Edit.
 
 **Open work:** Tracked in [Backlog.md](../product/Backlog.md) — do not re-list here.
 
