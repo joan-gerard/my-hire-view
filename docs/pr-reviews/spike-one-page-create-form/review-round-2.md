@@ -189,13 +189,15 @@ During load or blank detection, treat the old default as blank (or migrate it) s
 ### V09 — Tab leaves the link-order menu open
 
 **Severity:** Medium. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 **How the link reads** closes on outside click and Escape. Tabbing away leaves the list open over the next field.
 
 If we leave it, keyboard users cover the next control with a stale menu.
 
 Close the list on Tab as well as Escape.
+
+**Fix:** Tab (and Escape) close the open list so focus can move to the next field without a stale overlay.
 
 ---
 

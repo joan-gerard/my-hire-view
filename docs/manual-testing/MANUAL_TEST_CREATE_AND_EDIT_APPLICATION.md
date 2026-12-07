@@ -43,7 +43,7 @@ Behavior reference: [APPLICATION_FORM_WORKFLOW.md](../product/APPLICATION_FORM_W
 - [ ] Create: Company is autofocused; placeholders **e.g. Spotify** / **e.g. Software Engineer**
 - [ ] Status dots sit **before** the labels: Company / Role grey until valid, then green; when Customize is open, Link ending grey until valid then green; **How the link reads** is always green
 - [ ] **Customize link** expands **How the link reads** and **Link ending**; label becomes **Hide link options**
-- [ ] **How the link reads** is a custom dropdown: **Company + Role** (default) or **Role + Company**; info icon opens a dialog (close from the title icon, no Close button)
+- [ ] **How the link reads** is a custom dropdown: **Company + Role** (default) or **Role + Company**; Escape and Tab close an open list (Tab does not leave the menu covering the next field); info icon opens a dialog (close from the title icon, no Close button)
 - [ ] **Link ending** is pre-filled; info icon explains uniqueness; **Use the suggested link** appears after a manual edit and hides when the ending matches the suggestion again
 - [ ] While checking, the result field’s end control is a spinner (not Copy); when invalid/taken it is a danger icon with tooltip; ready state shows Copy
 - [ ] Invalid / taken / failed states do **not** auto-expand Customize; danger icons show on the result end control and after **Customize link** / **Hide link options** (label stays normal ink color); opening Customize shows detail / **Checking…** on the ending row

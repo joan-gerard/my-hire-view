@@ -93,7 +93,8 @@ export default function SlugOrderDropdown({
             } else {
               choose(OPTIONS[activeIndex]?.value ?? selected.value);
             }
-          } else if (event.key === "Escape") {
+          } else if (event.key === "Escape" || event.key === "Tab") {
+            // Tab must not trap focus — close so the list does not cover the next field.
             setOpen(false);
           }
         }}
