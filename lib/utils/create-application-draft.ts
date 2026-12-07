@@ -46,7 +46,11 @@ export type CreateApplicationDraft = {
   location: string;
   portfolio_url: string;
   linkedin_url: string;
-  /** Show/hide flags only — contact values stay on the profile, not in localStorage. */
+  /**
+   * Show/hide flags. Email and phone values are omitted from the draft.
+   * First name, last name, location, portfolio, and LinkedIn are still saved
+   * so create can restore them.
+   */
   include: CreateApplicationDraftInclude;
   slugSegmentOrder: "company_role" | "role_company";
   slugManuallyEdited: boolean;

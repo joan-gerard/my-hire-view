@@ -412,7 +412,8 @@ describe("isCreateApplicationDraftBlank", () => {
       linkedin_url: false,
     };
 
-    // Value-presence default would treat Hidden email/phone as progress.
+    // No baseline treats filled location, portfolio, and LinkedIn as progress
+    // even when those include flags are false. The fixture has no email or phone.
     expect(isCreateApplicationDraftBlank(hiddenWithValue)).toBe(false);
     expect(
       isCreateApplicationDraftBlank(hiddenWithValue, profileBaseline),

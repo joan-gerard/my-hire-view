@@ -186,7 +186,7 @@ One snapshot of the authenticated user’s application tallies for the dashboard
 
 `GET /api/applications/prior-videos`
 
-Lightweight list for the create/edit **Reuse a video** dropdown. Returns up to **5** of the authenticated user’s newest applications that have a non-empty `video_url`. Selects only `id`, `company`, `role`, `video_url` — no profile lookup and **no** R2 `HeadObject` (unlike `GET /api/applications`). Prefer this over the dashboard list for video reuse. Optional `excludeId` (UUID) skips that application so edit still gets a full five others.
+Lightweight list for the create/edit **Reuse a video** dropdown. Returns up to **5** YouTube videos from the authenticated user’s recent applications. The query reads a wider set of non-empty `video_url` rows, drops URLs that are not YouTube, then slices to five — so a Vimeo URL does not take a slot. Selects only `id`, `company`, `role`, `video_url` — no profile lookup and **no** R2 `HeadObject` (unlike `GET /api/applications`). Prefer this over the dashboard list for video reuse. Optional `excludeId` (UUID) skips that application so edit still gets a full five others.
 
 - **Auth:** Required
 - **Rate limit:** Default (60/min)
@@ -237,7 +237,7 @@ Create an application. Candidate fields fall back to the user’s profile when o
 
 - **Auth:** Required
 - **Rate limit:** Default (60/min)
-- **Body** (`ApplicationCreateInput`): `company`, `role`, `slug` (required); `cv_url` optional/`null`, `video_url` optional/`""` on draft; optional `status` (`"active"` \| `"draft"` \| `"archived"`, **default `"draft"`** — F16-050). Creating as `"active"` must pass the publish completeness gate (names, résumé, YouTube). Also: `cv_type` (`"primary"` | `"tailored"`, default `"tailored"`), `primary_cv_id` (required when `cv_type` is `"primary"`), `first_name`, `last_name`, `location`, `portfolio_url`, `linkedin_url`, `email`, `phone`, `slugSegmentOrder` (`"company_role"` | `"role_company"` → stored as `slug_segment_order`, default `company_role`), `cv_filename`, `use_original_cv_filename` (omitted body defaults to `true`; the form defaults to `false` and sends `true` when Original name is on), `show_profile_picture`
+- **Body** (`ApplicationCreateInput`): `company`, `role`, `slug` (required); `cv_url` optional/`null`, `video_url` optional/`""` on draft; optional `status` (`"active"` \| `"draft"` \| `"archived"`, **default `"draft"`** — F16-050). Creating as `"active"` must pass the publish completeness gate (names, résumé, YouTube, and at least one visible non-empty email, phone, or LinkedIn value). Also: `cv_type` (`"primary"` | `"tailored"`, default `"tailored"`), `primary_cv_id` (required when `cv_type` is `"primary"`), `first_name`, `last_name`, `location`, `portfolio_url`, `linkedin_url`, `email`, `phone`, `slugSegmentOrder` (`"company_role"` | `"role_company"` → stored as `slug_segment_order`, default `company_role`), `cv_filename`, `use_original_cv_filename` (omitted body defaults to `true`; the form defaults to `false` and sends `true` when Original name is on), `show_profile_picture`
 - **Success:** `201` `{ data: Application }`
 - **Errors:** `400` schema validation / insert / primary CV missing; `401`; `409` slug taken (`validateSlugForApplication` or unique constraint) or tailored `cv_url` already used; `429`; `500` unexpected failures
 

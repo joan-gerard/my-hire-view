@@ -29,6 +29,7 @@ vi.mock("@/lib/rate-limit", () => ({
 import {
   GET,
   PRIOR_APPLICATION_VIDEOS_LIMIT,
+  PRIOR_APPLICATION_VIDEOS_SCAN_LIMIT,
 } from "@/app/api/applications/prior-videos/route";
 
 const MOCK_USER = { id: "user-abc" };
@@ -91,8 +92,11 @@ describe("GET /api/applications/prior-videos", () => {
     expect(chain.order).toHaveBeenCalledWith("created_at", {
       ascending: false,
     });
-    expect(chain.limit).toHaveBeenCalledWith(PRIOR_APPLICATION_VIDEOS_LIMIT);
+    expect(chain.limit).toHaveBeenCalledWith(PRIOR_APPLICATION_VIDEOS_SCAN_LIMIT);
     expect(PRIOR_APPLICATION_VIDEOS_LIMIT).toBe(5);
+    expect(PRIOR_APPLICATION_VIDEOS_SCAN_LIMIT).toBeGreaterThan(
+      PRIOR_APPLICATION_VIDEOS_LIMIT,
+    );
   });
 
   it("excludes the application being edited via excludeId", async () => {
@@ -117,7 +121,37 @@ describe("GET /api/applications/prior-videos", () => {
       "id",
       "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
     );
-    expect(chain.limit).toHaveBeenCalledWith(PRIOR_APPLICATION_VIDEOS_LIMIT);
+    expect(chain.limit).toHaveBeenCalledWith(PRIOR_APPLICATION_VIDEOS_SCAN_LIMIT);
+  });
+
+  it("drops non-YouTube URLs before slicing to five", async () => {
+    const rows = [
+      {
+        id: "app-vimeo",
+        company: "Vimeo Co",
+        role: "Editor",
+        video_url: "https://vimeo.com/123456",
+      },
+      ...Array.from({ length: 5 }, (_, index) => ({
+        id: `app-yt-${index}`,
+        company: "Acme",
+        role: "Engineer",
+        video_url: `https://youtu.be/abcdefghij${index}`,
+      })),
+    ];
+    mockCreateClient.mockResolvedValue(makeSupabaseClient([ok(rows)]));
+
+    const response = await GET(makeGetRequest());
+    expect(response.status).toBe(200);
+    const json = await response.json();
+    expect(json.data).toHaveLength(PRIOR_APPLICATION_VIDEOS_LIMIT);
+    expect(json.data.map((row: { id: string }) => row.id)).toEqual([
+      "app-yt-0",
+      "app-yt-1",
+      "app-yt-2",
+      "app-yt-3",
+      "app-yt-4",
+    ]);
   });
 
   it("drops blank video_url rows after trim", async () => {

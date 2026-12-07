@@ -6,7 +6,10 @@ import {
   SLUG_SEGMENT_ORDER_VALUES,
   validateSlugFormat,
 } from "@/lib/utils/slug-generate";
-import { canonicalizeYouTubeUrlInput } from "@/lib/utils/youtube";
+import {
+  canonicalizeYouTubeUrlInput,
+  validateYouTubeUrl,
+} from "@/lib/utils/youtube";
 import {
   PROFILE_CONTACT_EMAIL_MAX_LENGTH,
   PROFILE_LOCATION_MAX_LENGTH,
@@ -361,7 +364,9 @@ export function getApplicationPublishBlockers(
   } else if (!app.cv_url?.trim()) {
     blockers.push("Your résumé");
   }
-  if (!app.video_url?.trim()) blockers.push("YouTube intro");
+  if (!app.video_url?.trim() || !validateYouTubeUrl(app.video_url)) {
+    blockers.push("YouTube intro");
+  }
   if (
     !applicationHasVisibleRecruiterContact({
       email: app.email,

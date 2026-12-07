@@ -301,6 +301,15 @@ describe("getApplicationPublishBlockers", () => {
     linkedin_url: null,
   };
 
+  it("blocks a non-YouTube video URL", () => {
+    expect(
+      getApplicationPublishBlockers({
+        ...complete,
+        video_url: "https://vimeo.com/123456789",
+      }),
+    ).toEqual(["YouTube intro"]);
+  });
+
   it("returns no blockers for a complete application", () => {
     expect(getApplicationPublishBlockers(complete)).toEqual([]);
   });

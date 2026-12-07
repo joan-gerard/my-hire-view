@@ -5,13 +5,20 @@ import {
   rateLimit429,
 } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
+import { extractVideoId } from "@/lib/utils/youtube";
 import { NextRequest, NextResponse } from "next/server";
 
 /**
- * How many recent applications (with a video) to offer for “reuse a video”.
+ * How many YouTube videos to offer for “reuse a video”.
  * Kept small so create/edit stays cheap — no dashboard list or R2 HeadObject.
  */
 export const PRIOR_APPLICATION_VIDEOS_LIMIT = 5;
+
+/**
+ * Recent non-empty video rows read before YouTube filtering, so a Vimeo (or
+ * other) URL does not consume one of the five reuse slots.
+ */
+export const PRIOR_APPLICATION_VIDEOS_SCAN_LIMIT = 25;
 
 export type PriorApplicationVideo = {
   id: string;
@@ -26,8 +33,8 @@ const UUID_RE =
 /**
  * Lightweight prior YouTube URLs for the create/edit reuse dropdown.
  * Selects only id / company / role / video_url — no profile lookup, no R2.
- * Optional `excludeId` skips the application being edited so the list still
- * returns up to five other videos.
+ * Scans a wider recent set, keeps rows that resolve to a YouTube id, then
+ * returns at most five. Optional `excludeId` skips the application being edited.
  */
 export async function GET(request: NextRequest) {
   const rate = await checkRateLimit(request, DEFAULT_API_RATE_LIMIT);
@@ -56,7 +63,7 @@ export async function GET(request: NextRequest) {
 
     const { data, error } = await query
       .order("created_at", { ascending: false })
-      .limit(PRIOR_APPLICATION_VIDEOS_LIMIT);
+      .limit(PRIOR_APPLICATION_VIDEOS_SCAN_LIMIT);
 
     if (error) {
       console.error("GET /api/applications/prior-videos:", error);
@@ -67,13 +74,14 @@ export async function GET(request: NextRequest) {
     for (const row of data ?? []) {
       const videoUrl =
         typeof row.video_url === "string" ? row.video_url.trim() : "";
-      if (!videoUrl) continue;
+      if (!videoUrl || !extractVideoId(videoUrl)) continue;
       items.push({
         id: row.id,
         company: typeof row.company === "string" ? row.company : "",
         role: typeof row.role === "string" ? row.role : "",
         video_url: videoUrl,
       });
+      if (items.length >= PRIOR_APPLICATION_VIDEOS_LIMIT) break;
     }
 
     return NextResponse.json({ data: items });

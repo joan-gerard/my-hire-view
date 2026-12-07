@@ -27,6 +27,7 @@ import {
   useId,
   useRef,
   useState,
+  type ReactNode,
   type Ref,
 } from "react";
 
@@ -104,10 +105,44 @@ function PrimaryCvRowMenu({
       }
     }
 
+    function menuItems(root: HTMLElement): HTMLElement[] {
+      return [
+        ...root.querySelectorAll<HTMLElement>(
+          '[role="menuitem"]:not(:disabled)',
+        ),
+      ];
+    }
+
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMenu(true);
+        return;
+      }
+      if (
+        event.key !== "ArrowDown" &&
+        event.key !== "ArrowUp" &&
+        event.key !== "Home" &&
+        event.key !== "End"
+      ) {
+        return;
+      }
+      const root = menuRef.current;
+      if (!root?.contains(document.activeElement)) return;
+      const items = menuItems(root);
+      if (items.length === 0) return;
       event.preventDefault();
-      closeMenu(true);
+      const current = items.indexOf(document.activeElement as HTMLElement);
+      let next = 0;
+      if (event.key === "ArrowDown") {
+        next = current < 0 ? 0 : (current + 1) % items.length;
+      } else if (event.key === "ArrowUp") {
+        next =
+          current < 0 ? items.length - 1 : (current - 1 + items.length) % items.length;
+      } else if (event.key === "End") {
+        next = items.length - 1;
+      }
+      items[next]?.focus();
     }
 
     function handleFocusOut(event: FocusEvent) {
@@ -115,6 +150,11 @@ function PrimaryCvRowMenu({
       if (next && menuRef.current?.contains(next)) return;
       setOpen(false);
     }
+
+    const firstItem = menuRef.current?.querySelector<HTMLElement>(
+      '[role="menuitem"]:not(:disabled)',
+    );
+    firstItem?.focus();
 
     document.addEventListener("click", handleClickOutside);
     document.addEventListener("keydown", handleKeyDown);
@@ -138,7 +178,7 @@ function PrimaryCvRowMenu({
           className={ADMIN_ICON_SECONDARY_CLASS}
           aria-label="More options"
           aria-expanded={open}
-          aria-haspopup="true"
+          aria-haspopup="menu"
         >
           <EllipsisIcon className="h-4 w-4" />
         </button>
@@ -154,6 +194,7 @@ function PrimaryCvRowMenu({
             rel="noopener noreferrer"
             className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-[var(--ink)] hover:bg-[var(--ink)]/[0.04]"
             role="menuitem"
+            tabIndex={-1}
             onClick={() => setOpen(false)}
           >
             <ExternalLinkIcon className="h-4 w-4" />
@@ -163,6 +204,7 @@ function PrimaryCvRowMenu({
             type="button"
             className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-[var(--status-danger-fg)] hover:bg-[var(--status-danger-bg)] disabled:opacity-40"
             role="menuitem"
+            tabIndex={-1}
             disabled={disabled}
             onClick={() => {
               setOpen(false);
@@ -175,6 +217,29 @@ function PrimaryCvRowMenu({
         </div>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * Native radios share one name. A fieldset names the group without putting
+ * radiogroup on a list (list items are not radio children).
+ */
+function LibraryResumeList({
+  selectable,
+  className,
+  children,
+}: {
+  selectable: boolean;
+  className: string;
+  children: ReactNode;
+}) {
+  const list = <ul className={className}>{children}</ul>;
+  if (!selectable) return list;
+  return (
+    <fieldset className="m-0 min-w-0 border-0 p-0">
+      <legend className="sr-only">Library résumés for this application</legend>
+      {list}
+    </fieldset>
   );
 }
 
@@ -446,12 +511,9 @@ export default function PrimaryCvLibrarySection({
           No library résumés yet.
         </p>
       ) : (
-        <ul
+        <LibraryResumeList
+          selectable={Boolean(onSelect)}
           className={`${embedded && !error ? "mt-0" : "mt-4"} space-y-2`}
-          role={onSelect ? "radiogroup" : undefined}
-          aria-label={
-            onSelect ? "Library résumés for this application" : undefined
-          }
         >
           {items.map((cv) => {
             const title = cv.label?.trim() || cv.filename;
@@ -580,7 +642,7 @@ export default function PrimaryCvLibrarySection({
               </li>
             );
           })}
-        </ul>
+        </LibraryResumeList>
       )}
 
       <div className="mt-4">

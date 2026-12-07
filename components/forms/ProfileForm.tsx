@@ -261,12 +261,12 @@ export default function ProfileForm({
       accountChrome.email,
     ) ||
     normalizeText(formData.phone) !== normalizeText(initialData?.phone) ||
-    persistedShowEmail !== initialShowEmail ||
-    persistedShowPhone !== initialShowPhone ||
-    persistedShowPicture !== initialShowPicture ||
-    persistedShowLocation !== initialShowLocation ||
-    persistedShowLinkedin !== initialShowLinkedin ||
-    persistedShowPortfolio !== initialShowPortfolio ||
+    formData.default_show_email !== initialShowEmail ||
+    formData.default_show_phone !== initialShowPhone ||
+    formData.default_show_profile_picture !== initialShowPicture ||
+    formData.default_show_location !== initialShowLocation ||
+    formData.default_show_linkedin !== initialShowLinkedin ||
+    formData.default_show_portfolio !== initialShowPortfolio ||
     pictureDirty;
 
   const hasRecruiterContactDefault = hasVisibleRecruiterContact({
