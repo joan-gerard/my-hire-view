@@ -337,6 +337,11 @@ export type ApplicationCompletenessFields = {
   email?: string | null;
   phone?: string | null;
   linkedin_url?: string | null;
+  /**
+   * Set only after a storage check. `false` means the file is confirmed
+   * missing. Omitted or `undefined` means unchecked and does not block.
+   */
+  cv_exists?: boolean;
 };
 
 /**
@@ -359,9 +364,12 @@ export function getApplicationPublishBlockers(
   if (!app.first_name?.trim()) blockers.push("First name");
   if (!app.last_name?.trim()) blockers.push("Last name");
   const cvType = app.cv_type === "primary" ? "primary" : "tailored";
+  const cvFileMissing = app.cv_exists === false;
   if (cvType === "primary") {
-    if (!app.primary_cv_id || !app.cv_url?.trim()) blockers.push("Your résumé");
-  } else if (!app.cv_url?.trim()) {
+    if (cvFileMissing || !app.primary_cv_id || !app.cv_url?.trim()) {
+      blockers.push("Your résumé");
+    }
+  } else if (cvFileMissing || !app.cv_url?.trim()) {
     blockers.push("Your résumé");
   }
   if (!app.video_url?.trim() || !validateYouTubeUrl(app.video_url)) {
@@ -391,8 +399,5 @@ export function formatPublishBlockersError(blockers: string[]): string {
 export function getListItemPublishBlockers(
   app: ApplicationCompletenessFields & { cv_exists?: boolean },
 ): string[] {
-  return getApplicationPublishBlockers({
-    ...app,
-    cv_url: app.cv_exists === false ? null : app.cv_url,
-  });
+  return getApplicationPublishBlockers(app);
 }

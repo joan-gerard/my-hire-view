@@ -24,6 +24,7 @@ const {
   mockCreateClient,
   mockCheckRateLimit,
   mockDeleteCvIfOurs,
+  mockCheckCvObjectExists,
   mockIsOwnedTailoredCvUrl,
   mockGetCvObjectKeyFromPublicUrl,
   mockToCanonicalCvPublicUrl,
@@ -34,6 +35,7 @@ const {
   mockCreateClient: vi.fn(),
   mockCheckRateLimit: vi.fn(),
   mockDeleteCvIfOurs: vi.fn(),
+  mockCheckCvObjectExists: vi.fn().mockResolvedValue(true),
   mockIsOwnedTailoredCvUrl: vi.fn().mockReturnValue(true),
   mockGetCvObjectKeyFromPublicUrl: vi.fn(
     (url: string | null | undefined) =>
@@ -62,7 +64,7 @@ vi.mock("@/lib/rate-limit", () => ({
 vi.mock("@/lib/utils/cv-storage", () => ({
   deleteCvIfOurs: mockDeleteCvIfOurs,
   deleteApplicationCvIfTailored: mockDeleteCvIfOurs,
-  checkCvObjectExists: vi.fn().mockResolvedValue(true),
+  checkCvObjectExists: mockCheckCvObjectExists,
   isOwnedTailoredCvUrl: mockIsOwnedTailoredCvUrl,
   getCvObjectKeyFromPublicUrl: mockGetCvObjectKeyFromPublicUrl,
   toCanonicalCvPublicUrl: mockToCanonicalCvPublicUrl,
@@ -130,6 +132,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mockWithAuth.mockResolvedValue(authOk(MOCK_USER));
   mockIsOwnedTailoredCvUrl.mockReturnValue(true);
+  mockCheckCvObjectExists.mockResolvedValue(true);
   mockValidateSlugForApplication.mockResolvedValue({ ok: true });
   mockCheckRateLimit.mockReturnValue({
     success: true,
@@ -166,6 +169,7 @@ describe("POST /api/applications", () => {
     expect(insertChain.insert).toHaveBeenCalledWith(
       expect.objectContaining({ status: "draft", archived_at: null }),
     );
+    expect(mockCheckCvObjectExists).not.toHaveBeenCalled();
   });
 
   it("allows draft create with cv_type tailored and no cv_url yet", async () => {
@@ -232,6 +236,23 @@ describe("POST /api/applications", () => {
     expect(insertChain.insert).toHaveBeenCalledWith(
       expect.objectContaining({ status: "active", archived_at: null }),
     );
+    expect(mockCheckCvObjectExists).toHaveBeenCalled();
+  });
+
+  it("rejects active create when the résumé file is confirmed missing", async () => {
+    mockCheckCvObjectExists.mockResolvedValueOnce(false);
+    const insertChain = ok({ id: "app-missing-cv" });
+    mockCreateClient.mockResolvedValue(
+      makeSupabaseClient(tailoredCreateChains(insertChain)),
+    );
+
+    const response = await POST(
+      makePostRequest({ ...BASE_APP_INPUT, status: "active" }),
+    );
+    expect(response.status).toBe(400);
+    const json = await response.json();
+    expect(json.error).toMatch(/Your résumé/);
+    expect(insertChain.insert).not.toHaveBeenCalled();
   });
 
   it("fills candidate fields from profile when not supplied in body", async () => {

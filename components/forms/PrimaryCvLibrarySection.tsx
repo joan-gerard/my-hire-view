@@ -147,7 +147,10 @@ function PrimaryCvRowMenu({
 
     function handleFocusOut(event: FocusEvent) {
       const next = event.relatedTarget as Node | null;
-      if (next && menuRef.current?.contains(next)) return;
+      // Safari reports no next target on mousedown inside the menu, which
+      // closed it before View or Delete received the click. Outside clicks
+      // are handled by handleClickOutside.
+      if (!next || menuRef.current?.contains(next)) return;
       setOpen(false);
     }
 
@@ -687,9 +690,7 @@ export default function PrimaryCvLibrarySection({
           confirmLoadingLabel="Deleting…"
           confirmVariant="danger"
           onConfirm={() => void confirmDelete()}
-          onCancel={() => {
-            if (!deleting) setPendingDelete(null);
-          }}
+          onCancel={cancelPendingDelete}
         >
           {pendingDelete && pendingDelete.applicationsCount > 0 ? (
             <PrimaryCvUsedByPreview

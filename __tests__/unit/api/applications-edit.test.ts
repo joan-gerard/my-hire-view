@@ -573,6 +573,20 @@ describe("PUT /api/applications", () => {
     expect(json.error).toMatch(/YouTube intro/);
   });
 
+  it("rejects a live save when the résumé file is confirmed missing", async () => {
+    mockCheckCvObjectExists.mockResolvedValueOnce(false);
+    mockCreateClient.mockResolvedValue(
+      makeSupabaseClient([ok(ownershipRow()), ok(EXISTING_APP)]),
+    );
+
+    const response = await PUT(
+      makePutRequest({ id: APP_ID, company: "Scania" }),
+    );
+    expect(response.status).toBe(400);
+    const json = await response.json();
+    expect(json.error).toMatch(/Your résumé/);
+  });
+
   it("rejects live save when no visible recruiter contact remains", async () => {
     mockCreateClient.mockResolvedValue(
       makeSupabaseClient([

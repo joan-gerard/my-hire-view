@@ -398,6 +398,24 @@ describe("getApplicationPublishBlockers", () => {
     );
   });
 
+  it("blocks publish when the résumé file is confirmed missing", () => {
+    expect(
+      getApplicationPublishBlockers({
+        ...complete,
+        cv_exists: false,
+      }),
+    ).toEqual(["Your résumé"]);
+  });
+
+  it("does not treat an unchecked résumé file as missing", () => {
+    expect(
+      getApplicationPublishBlockers({
+        ...complete,
+        cv_exists: undefined,
+      }),
+    ).toEqual([]);
+  });
+
   it("treats a missing CV file as a résumé blocker on list items", () => {
     expect(
       getListItemPublishBlockers({

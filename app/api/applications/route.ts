@@ -39,6 +39,17 @@ import {
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
+/**
+ * `false` only when storage confirms the object is gone. Unchecked
+ * (`undefined`) must not block publish — same rule as the dashboard list.
+ */
+async function cvExistsForPublish(
+  cvUrl: string | null | undefined,
+): Promise<boolean | undefined> {
+  if (!cvUrl?.trim()) return undefined;
+  return checkCvObjectExists(cvUrl);
+}
+
 function parseLimit(raw: string | null): number {
   if (raw === null || raw === "") return APPLICATION_LIST_DEFAULT_LIMIT;
   const n = Number.parseInt(raw, 10);
@@ -497,6 +508,7 @@ export async function POST(request: NextRequest) {
         email: candidateFields.email,
         phone: candidateFields.phone,
         linkedin_url: candidateFields.linkedin_url,
+        cv_exists: await cvExistsForPublish(cvUrl),
       });
       if (blockers.length > 0) {
         return NextResponse.json(
@@ -785,7 +797,10 @@ export async function PUT(request: NextRequest) {
             ? (updatePayload.linkedin_url as string | null)
             : (existing.linkedin_url as string | null),
       };
-      const blockers = getApplicationPublishBlockers(merged);
+      const blockers = getApplicationPublishBlockers({
+        ...merged,
+        cv_exists: await cvExistsForPublish(merged.cv_url),
+      });
       if (blockers.length > 0) {
         return NextResponse.json(
           { error: formatPublishBlockersError(blockers) },
