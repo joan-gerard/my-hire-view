@@ -206,13 +206,15 @@ Close the list on Tab as well as Escape.
 ### V08 — The list test would not catch dropping contact columns
 
 **Severity:** Medium. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 The dashboard list test checks that the select was called with the shared list projection constant, and that the mock response includes email, phone, and LinkedIn. The mock always returns those fields. If someone removes the contact columns from the constant, the call still “matches” the constant, and the response assertions still pass.
 
 If we leave it, a regression that undoes the card publish fix would not fail CI.
 
 Assert that the projection string itself still contains the contact columns (or otherwise pin the expected select text independently of a soft mock).
+
+**Fix:** The list test asserts the projection string still includes `email, phone, linkedin_url`, not only that select was called with the shared constant.
 
 ---
 

@@ -183,6 +183,9 @@ describe("GET /api/applications", () => {
     const response = await GET(makeGetRequest());
     expect(response.status).toBe(200);
     const json = await response.json();
+    // Pin the projection text itself — comparing select() only to the same
+    // constant would still pass if contact columns were dropped from it.
+    expect(APPLICATION_LIST_SELECT).toContain("email, phone, linkedin_url");
     expect(chain.select).toHaveBeenCalledWith(APPLICATION_LIST_SELECT, {
       count: "exact",
     });
