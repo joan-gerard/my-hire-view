@@ -53,7 +53,9 @@ Use this after applying migrations **`021_application_status_and_archived_at.sql
 **Delete primary (profile or Manage library modal)**
 
 - [ ] Delete a primary **not** used by any application → confirm asks **Delete this library résumé? This cannot be undone.** (no app preview); Cancel keeps it; **Delete** removes it. In the Manage library modal, the confirm sits **under that CV’s row** (not at the bottom of the list) with that unused-delete copy only
-- [ ] Each library row shows a usage count before ⋯ (including **0** when unused)
+- [ ] Each library row shows a usage count before ⋯ (including **0** when unused); screen readers hear “Used by N application(s)” (not only the digit)
+- [ ] ⋯ **More options**: Escape closes the menu and returns focus to ⋯; Tab away also closes the menu
+- [ ] Manage library inline delete confirm shows heading **Delete library résumé?** above the warning copy
 - [ ] Attach a primary to 1+ applications, then Delete → confirm shows the **exact count** and a preview list (company — role, status; links to edit)
 - [ ] If more than 10 apps use it, preview shows the first 10 plus “and N more”
 - [ ] Cancel → CV still in list and in R2

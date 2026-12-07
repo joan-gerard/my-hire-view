@@ -24,6 +24,7 @@ import { notifyOnboardingChecklistChanged } from "@/lib/utils/onboarding-checkli
 import {
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type Ref,
@@ -73,24 +74,64 @@ function PrimaryCvRowMenu({
 }) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  const assignTriggerRef = (node: HTMLButtonElement | null) => {
+    buttonRef.current = node;
+    if (!triggerRef) return;
+    if (typeof triggerRef === "function") {
+      triggerRef(node);
+    } else {
+      triggerRef.current = node;
+    }
+  };
+
+  const closeMenu = useCallback((restoreFocus: boolean) => {
+    setOpen(false);
+    if (restoreFocus) {
+      queueMicrotask(() => {
+        buttonRef.current?.focus();
+      });
+    }
+  }, []);
 
   useEffect(() => {
+    if (!open) return;
+
     function handleClickOutside(event: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setOpen(false);
       }
     }
-    if (open) {
-      document.addEventListener("click", handleClickOutside);
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      closeMenu(true);
     }
-    return () => document.removeEventListener("click", handleClickOutside);
-  }, [open]);
+
+    function handleFocusOut(event: FocusEvent) {
+      const next = event.relatedTarget as Node | null;
+      if (next && menuRef.current?.contains(next)) return;
+      setOpen(false);
+    }
+
+    document.addEventListener("click", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    const root = menuRef.current;
+    root?.addEventListener("focusout", handleFocusOut);
+    return () => {
+      document.removeEventListener("click", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+      root?.removeEventListener("focusout", handleFocusOut);
+    };
+  }, [open, closeMenu]);
 
   return (
     <div className="relative shrink-0" ref={menuRef}>
       <AdminTooltip label="More options">
         <button
-          ref={triggerRef}
+          ref={assignTriggerRef}
           type="button"
           disabled={disabled}
           onClick={() => setOpen((prev) => !prev)}
@@ -172,6 +213,8 @@ export default function PrimaryCvLibrarySection({
   const deleteCancelRef = useRef<HTMLButtonElement>(null);
   /** Row "More options" triggers — restore focus here when cancel closes confirm. */
   const rowMenuTriggerRefs = useRef(new Map<string, HTMLButtonElement>());
+  const deleteTitleId = useId();
+  const deleteDescId = useId();
 
   useEffect(() => {
     if (!embedded || !pendingDelete) return;
@@ -467,9 +510,9 @@ export default function PrimaryCvLibrarySection({
                   <span
                     className="shrink-0 tabular-nums text-sm text-[var(--muted)]"
                     title={usageLabel}
-                    aria-label={usageLabel}
                   >
-                    {applicationsCount}
+                    <span className="sr-only">{usageLabel}</span>
+                    <span aria-hidden="true">{applicationsCount}</span>
                   </span>
                   <PrimaryCvRowMenu
                     url={cv.url}
@@ -488,10 +531,17 @@ export default function PrimaryCvLibrarySection({
                   <div
                     className="space-y-3 rounded-xl border border-[var(--status-warning-fg)]/25 bg-[var(--status-warning-bg)] p-3"
                     role="alertdialog"
-                    aria-labelledby="primary-cv-delete-desc"
+                    aria-labelledby={deleteTitleId}
+                    aria-describedby={deleteDescId}
                   >
+                    <h3
+                      id={deleteTitleId}
+                      className="font-heading text-sm font-semibold tracking-[-0.02em] text-[var(--status-warning-fg)]"
+                    >
+                      Delete library résumé?
+                    </h3>
                     <p
-                      id="primary-cv-delete-desc"
+                      id={deleteDescId}
                       className="text-sm text-[var(--status-warning-fg)]"
                     >
                       {deleteMessage}
