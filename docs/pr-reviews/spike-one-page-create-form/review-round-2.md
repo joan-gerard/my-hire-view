@@ -129,7 +129,7 @@ Compare the resolved contact email for the live form and for the last-saved data
 ### V10 — After Try again, every YouTube keystroke hits the preview API
 
 **Severity:** Medium. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 The video field waits briefly before checking a new URL. Clicking **Try again** skips that wait once. The skip is tied to a counter that only goes up, so after the first retry every later edit also skips the wait. Typing then fires a preview request per keystroke and can burn through the rate limit.
 
@@ -137,10 +137,12 @@ If we leave it, a temporary check failure followed by normal typing can lock the
 
 Treat retry as a one-shot skip: remember which retry was handled, and keep the debounce for ordinary typing.
 
+**Fix:** Only the Try again click that raised the retry counter skips the wait. Later typing keeps the debounce.
+
 ### V14 — A phone with an extra plus becomes a bad call link
 
 **Severity:** Low. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 The public page builds a `tel:` link by keeping every digit and every plus. A value such as `+1 555+1234` keeps both plus signs and is not a valid dial target.
 
@@ -148,16 +150,20 @@ If we leave it, an odd but accepted phone string opens a broken call link.
 
 Keep a leading plus only when it is the first character; strip other plus signs.
 
+**Fix:** `tel:` keeps a leading plus only when the value starts with `+`; other pluses are stripped with non-digits.
+
 ### V15 — Non-web YouTube URLs look ready but cannot save
 
 **Severity:** Low. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 Video id parsing accepts any scheme the browser URL parser understands, including `ftp://youtube.com/…`. Application save only allows http(s) video URLs. The form can show a ready preview for a link that Save will reject.
 
 If we leave it, the field looks ready until the person tries to save.
 
 Accept only http and https (and bare hosts that become https) when extracting a video id.
+
+**Fix:** Video id helpers accept http(s) only (bare hosts still become https), so preview and Save agree.
 
 ---
 

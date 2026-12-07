@@ -615,7 +615,7 @@ Auth-only helper for create/edit: resolves a YouTube URL to **title** + **thumbn
 **What works**
 
 - Requires auth; rate-limited (**30/min**, namespaced `youtube-preview`).
-- Accepts watch / youtu.be / embed / Shorts URLs (normalized to a watch URL for oEmbed).
+- Accepts watch / youtu.be / embed / Shorts URLs on http(s) only (normalized to a watch URL for oEmbed). Non-http schemes such as `ftp://` are rejected the same way application save rejects them.
 - **200** `{ data: { video_id, title, thumbnail_url } }` when oEmbed succeeds (public and unlisted).
 - **422** `{ error, code: "unavailable" }` when YouTube returns 401/403/404 (private or embedding disabled).
 - **400** for missing / non-YouTube URLs; **502** when oEmbed fails for other reasons; **401** / **429** as usual.

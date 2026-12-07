@@ -79,6 +79,8 @@ export default function YouTubeUrlInput({
   const [priorVideos, setPriorVideos] = useState<PriorVideoOption[]>([]);
   /** Bumped by Try again so the same URL re-runs the oEmbed check. */
   const [retryNonce, setRetryNonce] = useState(0);
+  /** Last retryNonce this effect already handled — keeps debounce for typing. */
+  const lastHandledRetryRef = useRef(0);
   const previewGenRef = useRef(0);
   const onStatusChangeRef = useRef(onStatusChange);
   onStatusChangeRef.current = onStatusChange;
@@ -178,6 +180,12 @@ export default function YouTubeUrlInput({
     const gen = ++previewGenRef.current;
     publishStatus({ kind: "checking" });
 
+    // Skip debounce only for the Try again click that raised retryNonce.
+    const fromRetry = retryNonce !== lastHandledRetryRef.current;
+    if (fromRetry) {
+      lastHandledRetryRef.current = retryNonce;
+    }
+
     const timer = window.setTimeout(() => {
       void (async () => {
         try {
@@ -239,7 +247,7 @@ export default function YouTubeUrlInput({
           });
         }
       })();
-    }, retryNonce > 0 ? 0 : PREVIEW_DEBOUNCE_MS);
+    }, fromRetry ? 0 : PREVIEW_DEBOUNCE_MS);
 
     return () => {
       window.clearTimeout(timer);

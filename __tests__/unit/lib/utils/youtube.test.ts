@@ -44,6 +44,23 @@ describe("youtube utils", () => {
     expect(validateYouTubeUrl("https://vimeo.com/123")).toBe(false);
   });
 
+  it("rejects non-http(s) schemes that URL() would otherwise parse", () => {
+    expect(
+      extractVideoId("ftp://www.youtube.com/watch?v=dQw4w9WgXcQ"),
+    ).toBeNull();
+    expect(
+      extractVideoId("javascript:www.youtube.com/watch?v=dQw4w9WgXcQ"),
+    ).toBeNull();
+    expect(validateYouTubeUrl("ftp://youtu.be/dQw4w9WgXcQ")).toBe(false);
+  });
+
+  it("still accepts bare youtube hosts by assuming https", () => {
+    expect(extractVideoId("youtu.be/dQw4w9WgXcQ")).toBe("dQw4w9WgXcQ");
+    expect(
+      extractVideoId("www.youtube.com/watch?v=dQw4w9WgXcQ"),
+    ).toBe("dQw4w9WgXcQ");
+  });
+
   it("isYouTubeHost allows youtube.com and youtu.be only", () => {
     expect(isYouTubeHost("youtube.com")).toBe(true);
     expect(isYouTubeHost("www.youtube.com")).toBe(true);

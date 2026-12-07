@@ -8,6 +8,7 @@ import {
 import ExternalLinkButton from "@/components/ui/ExternalLinkButton";
 import { LogoBlack } from "@/components/ui/Logo";
 import { getCvDownloadFilenameOrFallback } from "@/lib/utils/cv-filename";
+import { phoneTelHref } from "@/lib/utils/phone";
 import { useState } from "react";
 import { BriefcaseIcon, BuildingIcon, LinkedInIcon } from "../admin/icons";
 
@@ -50,13 +51,6 @@ function recordDownloadCount(publicId: string, slug: string): void {
 
 function nonEmpty(value: string | null | undefined): value is string {
   return value != null && String(value).trim() !== "";
-}
-
-/** Digits (and optional leading +) for `tel:` — null when nothing dialable remains. */
-function phoneTelHref(value: string): string | null {
-  const dial = value.trim().replace(/[^\d+]/g, "");
-  if (!/\d/.test(dial)) return null;
-  return `tel:${dial}`;
 }
 
 /**

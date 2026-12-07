@@ -6,18 +6,27 @@
  * - youtube.com/shorts/VIDEO_ID (YouTube Shorts)
  */
 
+/**
+ * Parse a URL for YouTube helpers. Accepts http(s) only (and bare hosts that
+ * become https). Other schemes (ftp, javascript, …) fail so preview matches save.
+ */
 function parseHttpUrl(raw: string): URL | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
+  let parsed: URL;
   try {
-    return new URL(trimmed);
+    parsed = new URL(trimmed);
   } catch {
     try {
-      return new URL(`https://${trimmed}`);
+      parsed = new URL(`https://${trimmed}`);
     } catch {
       return null;
     }
   }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    return null;
+  }
+  return parsed;
 }
 
 /** True for youtube.com / *.youtube.com / youtu.be (not lookalike hosts). */
