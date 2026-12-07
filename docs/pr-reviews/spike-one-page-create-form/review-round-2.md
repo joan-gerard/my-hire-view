@@ -223,7 +223,7 @@ Assert that the projection string itself still contains the contact columns (or 
 ### V05 — The pre-launch script still asks for Review Summary on edit
 
 **Severity:** Low. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 One edit check correctly says there is no Review summary band. A later edit section still asks testers to verify that Review Summary stays open with Required chips.
 
@@ -231,10 +231,12 @@ If we leave it, manual QA fails for the wrong reason on the live one-page edit f
 
 Remove or rewrite the stale Review Summary check so the script has one expected edit layout.
 
+**Fix:** Edit §11 now expects no Review summary band and looks for scroll-to-field / **To publish, add…** plus look-only Preview.
+
 ### V06 — Field-trim quotes the wrong empty-picture link
 
 **Severity:** Low. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 The field-trim note says the missing picture link is “Add on Profile”. The UI says “Add a picture on your profile”.
 
@@ -242,10 +244,12 @@ If we leave it, readers hunt for copy that is not on the screen.
 
 Quote the exact UI string.
 
+**Fix:** Field-trim quotes **Add a picture on your profile**.
+
 ### V07 — Workflow omits the contact method from publish, and still teaches the wizard
 
 **Severity:** Medium. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 This covers both workflow comments.
 
@@ -255,10 +259,12 @@ If we leave it, readers treat a contactless page as publish-ready, and testers f
 
 Add the contact method to the publish set at the top. Mark or remove the wizard-era Create / Edit / Step by step sections so they cannot be read as current behavior.
 
+**Fix:** Publish set includes a visible contact method. Wizard Create / Edit / Step by step (and related) sections are marked historical; After save matches the live footer.
+
 ### V12 — User guide says Publish appears with Preview
 
 **Severity:** Low. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 An earlier bullet correctly says Publish is always visible on create/draft (disabled until ready) and only Preview appears when the set is complete. Step 6 still says to use Preview / Publish “when they appear.”
 
@@ -266,10 +272,12 @@ If we leave it, candidates look for Publish to show up instead of noticing a dis
 
 Reword step 6 so Publish is always there on create/draft, and only Preview is conditional.
 
+**Fix:** Step 6 (and edit step 4) say Publish stays in the footer; only Preview is conditional.
+
 ### V13 — Planning docs still treat F35 (and related rows) as open
 
 **Severity:** Low. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 This covers the before-launch rollup and both backlog comments.
 
@@ -282,6 +290,8 @@ This covers the before-launch rollup and both backlog comments.
 If we leave them, planning still counts finished layout and draft/publish work as open.
 
 Bring each line in line with the shipped backlog rows.
+
+**Fix:** Before-launch rollup is 20 open (≈ 2.50); F35 is shipped. Backlog F35 note and sprint rows for F35/F40 match shipped F41; next user-facing work is F38.
 
 ---
 

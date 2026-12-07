@@ -61,7 +61,7 @@ Each item is one thing the candidate can see or change: a field, a choice, a tog
 1. Expanded header: short note (**Choose what this page shows from your profile**) with **Edit profile** (and **Hide details** when collapse applies) on the right; saving the application does not PUT the profile.
 2. **Repeat create / edit:** after the first **live (active)** application, About you collapses to one summary line (`Showing photo, name, portfolio`) with **Edit** to expand and **Hide details** to collapse again — when Preferences **Collapse About you after your first live application** is on (default). Drafts alone do not collapse it; turning the preference off keeps About you fully expanded.
 3. First / last name: read-only; always shown when present; required to publish (before Picture); slightly stronger field fill than show/hide rows.
-4. Picture: VisibilityToggle (Visible / Hidden) under the preview (plus “Add on Profile” when missing).
+4. Picture: VisibilityToggle (Visible / Hidden) under the preview (plus “Add a picture on your profile” when missing).
 5. Email / Phone / Location / LinkedIn / Portfolio: read-only + VisibilityToggle when non-empty; application only stores shown values. Profile places the same Visible/Hidden control next to each detail (and the picture) for new-application defaults.
 6. **Contact safety net:** at least one of email, phone, or LinkedIn must be filled and Visible before **Publish** / live Save (draft Save still allowed). A warning appears in About you when none are reachable. Profile save requires the same for new-application defaults.
 

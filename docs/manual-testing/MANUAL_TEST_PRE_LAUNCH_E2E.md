@@ -560,7 +560,7 @@ Create applications **#1–#8** (and extras for pagination) using the matrix abo
 - [ ] No leave-confirm browser draft on edit (create-only feature)
 - [ ] Edit radios stay **usable** while the primary library loads (saved source is not overwritten)
 - [ ] Save stays unavailable until a usable CV is confirmed (library still loading does not unlock a missing primary)
-- [ ] Review Summary stays open with complete counts; Required chips jump to the owning band; Preview does not save
+- [ ] Edit has **no** Review summary band (same one-page sections as create). Footer **Preview** (when ready) is look-only and does not save; missing required items are scroll-to-field links / **To publish, add…**, not Required chips
 - [ ] Two tabs editing the **same** app: last save wins; no 500; reload shows one consistent row
 
 ---

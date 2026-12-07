@@ -1,10 +1,10 @@
 # Application form workflow
 
-Create is `/admin/new`. Edit is `/admin/edit/[id]`. They share the same fields and CV model. Only create keeps a browser draft. **Saving a draft** needs company, role, and a ready share link (the ending is auto-filled from company + role). Résumé, YouTube, and names can wait. **Publishing** (and saving an already-live app) needs the full set: company, role, share link, names, résumé, and YouTube intro.
+Create is `/admin/new`. Edit is `/admin/edit/[id]`. They share the same fields and CV model. Only create keeps a browser draft. **Saving a draft** needs company, role, and a ready share link (the ending is auto-filled from company + role). Résumé, YouTube, names, and contact can wait. **Publishing** (and saving an already-live app) needs the full set: company, role, share link, names, résumé, YouTube intro, and a visible contact method (email, phone, or LinkedIn).
 
 ## Create
 
-`/admin/new` is one form no wider than `2xl`. The title and a short description sit at the top, above the sections. Sections are **Your link**, **About you**, **Your résumé**, and **Your pitch**. Each section name sits above its own card. Inside the card, every entry has its title on the left and the control on the right. A short description, when there is one, sits under that title. On a narrow screen the title sits above the control. A red asterisk marks fields required to **save** (Company and Role on create/draft; the full set — including names, résumé, and YouTube — on a live edit). On create/draft, résumé, YouTube, and names are needed to **publish**, not to save a draft, so they are not starred there. The intro states both bars: company and role to save a draft; résumé and video to publish. **Cancel** returns to the dashboard. **Save Draft** sits in a fixed bar at the bottom of the viewport so it stays in view while you scroll. It stays greyed out until company, role, and the share link are ready. A line above the buttons names what is still missing for the draft; another line lists publish gaps (**To publish, add…**); each item scrolls to its field. **Publish** is always visible on create/draft (disabled until ready) so people learn what publishing needs; **Preview** appears once the full set is ready and opens an in-form recruiter preview (look-only — close with the X). Footer **Publish** goes live and opens the share page. Preview itself does not save, publish, or count a view. Pressing Enter in a field does not save. A successful draft save opens `/admin/edit/[id]`.
+`/admin/new` is one form no wider than `2xl`. The title and a short description sit at the top, above the sections. Sections are **Your link**, **About you**, **Your résumé**, and **Your pitch**. Each section name sits above its own card. Inside the card, every entry has its title on the left and the control on the right. A short description, when there is one, sits under that title. On a narrow screen the title sits above the control. A red asterisk marks fields required to **save** (Company and Role on create/draft; the full set — including names, résumé, and YouTube — on a live edit). On create/draft, résumé, YouTube, and names are needed to **publish**, not to save a draft, so they are not starred there. The intro states both bars: company and role to save a draft; names, résumé, video, and a visible contact method to publish. **Cancel** returns to the dashboard. **Save Draft** sits in a fixed bar at the bottom of the viewport so it stays in view while you scroll. It stays greyed out until company, role, and the share link are ready. A line above the buttons names what is still missing for the draft; another line lists publish gaps (**To publish, add…**); each item scrolls to its field. **Publish** is always visible on create/draft (disabled until ready) so people learn what publishing needs; **Preview** appears once the full set is ready and opens an in-form recruiter preview (look-only — close with the X). Footer **Publish** goes live and opens the share page. Preview itself does not save, publish, or count a view. Pressing Enter in a field does not save. A successful draft save opens `/admin/edit/[id]`.
 
 **Your link** defaults to **Company**, **Role**, and **Your application link** (result + copy), then **Customize link**. The link updates live from company and role. **Customize link** expands **How the link reads** and **Link ending**; **Hide link options** collapses them again. Customize opens by default when the ending or segment order is already customized (edit, or a restored create draft). A taken or invalid ending stays collapsed and shows a danger icon after **Customize link** / **Hide link options** (the label stays ink-colored) plus a danger icon in the result field’s end control; opening Customize shows the detail on the ending row. On the result field, the copy control becomes a spinner while checking and a danger icon when invalid or taken. **How the link reads** is a custom dropdown, **Company + Role** (the default) or **Role + Company**, with an info dialog. **Link ending** is pre-filled with an info dialog and **Use the suggested link** after a manual edit. **Your application link** is a full-width tinted result under Company/Role: full URL from `sm` up (path on a narrow screen). The URL always previews what you are building. **Copy** is enabled only on a live application; on create and draft edit a broken-link icon replaces Copy, with **Publish before sharing this link** when Publish is ready, or **Finish required fields before publishing and sharing** otherwise (or an earlier tip if the profile id or ending is still missing).
 
@@ -18,7 +18,7 @@ Leaving create from the header or with the browser Back button still asks before
 
 `/admin/edit/[id]` uses the **same one-page layout** as create: title and description at the top, then **Your link**, **About you**, **Your résumé**, and **Your pitch**. The title is **Edit application**. Submit is **Save Draft** while the application is still a draft, and **Save application** once it is live. Save stays in the same fixed bottom bar as create. It stays greyed out with **No changes to save.** (plain text, not a link) until something differs from the last successful save. Missing required fields still appear as scroll-to-field links. A successful draft/live save stays on the edit page. While the application is still a draft, **Publish** stays beside Save Draft (disabled with a **To publish, add…** line until ready); **Preview** joins it once the full set is ready. **Preview** opens the in-form recruiter preview (look-only — close with the X); footer **Publish** goes live immediately. Live apps do not show Preview/Publish on the form. Draft save and live/publish completeness follow the same F40 rules as create. A saved share link stays put when company or role change, until you edit the ending or choose **Use the suggested link**. Unsaved edits still ask before leave (header or browser Back). Only the browser localStorage draft is create-only — edit does not persist a draft in the browser.
 
-The comparison wizard routes, form demo, wizard layout, and scrolling split-edit shell are gone. Create and edit share `ApplicationFormSinglePageLayout`. Older sections below keep the wizard journey as history only.
+The comparison wizard routes, form demo, wizard layout, and scrolling split-edit shell are gone. Create and edit share `ApplicationFormSinglePageLayout`. Everything from **The journey in one pass** through **When something fails at save** below is **historical (wizard only)** — do not use it for current leave/save behavior (live edit stays on the page after Save; there is no Review Summary band).
 
 This is the behavior reference. The decision record is in [APPLICATION_FORM_STEPS_F35.md](../retrospectives/APPLICATION_FORM_STEPS_F35.md). Candidate-facing steps are in [USER_GUIDE.md](../engineering/USER_GUIDE.md).
 
@@ -42,7 +42,7 @@ After you move to a new step, focus lands on that step’s heading.
 
 ---
 
-## How a step looks
+## How a step looks (historical — wizard)
 
 A step is always in one of these states. If you are looking at a step, that wins: the pill is black even when the step is also done.
 
@@ -58,7 +58,7 @@ The line under **Application progress** says **N of M complete**. N is how many 
 
 ---
 
-## Create
+## Create (historical — wizard)
 
 You start on Role. Later steps are locked until Continue reaches them.
 
@@ -72,13 +72,13 @@ The browser Back button or another admin link asks you to confirm. Confirming th
 
 ---
 
-## Edit
+## Edit (historical — wizard)
 
 Every step can be opened immediately. Continue is still blocked until the step you are on is ready, but you can jump with the step list instead of Continue.
 
 Steps that already have their required data start done. The step you land on (Role) is black, with a check in the marker when Role is already filled. The others are green.
 
-**Save Application** returns you to the dashboard. A draft stays a draft. A live application stays live. Saving does not publish.
+**Save Application** returned you to the dashboard in the wizard. On the live one-page edit form, a successful Save stays on the edit page. A draft stays a draft. A live application stays live. Saving does not publish.
 
 There is no browser localStorage draft on edit. Leave confirm still appears when the form is dirty (Cancel, header links, Edit profile, or browser Back). The dialog can save from there when the form is ready, then continues to the page you were heading to.
 
@@ -86,7 +86,7 @@ A notice at the top tells you that name, location, and links on this form come f
 
 ---
 
-## Step by step
+## Step by step (historical — wizard)
 
 ### 1. Role & share URL
 
@@ -175,7 +175,7 @@ Review is not earned by Continue. You cannot pass the last step.
 
 ---
 
-## What does not change the checks
+## What does not change the checks (historical — wizard)
 
 - Opening a previous step on create, or any step on edit.
 - Collapsing the summary, or opening **Show preview**.
@@ -183,7 +183,7 @@ Review is not earned by Continue. You cannot pass the last step.
 
 ---
 
-## When something fails at save
+## When something fails at save (historical — wizard)
 
 The form moves you to the step that owns the error, and the message sits on that field. Company, role, slug, and segment order belong to Role. Name, location, and links belong to About you. The CV belongs to CV. The YouTube URL belongs to Video. Anything else is shown on Review.
 
@@ -195,9 +195,9 @@ A tailored PDF is uploaded as part of save. The button can read **Preparing…**
 
 |                | Create                                                                    | Edit                                                                           |
 | -------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Button         | **Save Draft**; **Publish** when the full set is ready                   | **Save Draft** (draft) or **Save application** (live); **Publish** on drafts when ready |
+| Button         | **Save Draft**; **Publish** always visible on create/draft (disabled until ready); **Preview** when the full set is ready | **Save Draft** (draft) or **Save application** (live); same Preview/Publish rules on drafts |
 | What is stored | Draft, or **active** when Publish                                         | Same status on Save; **active** when Publish                                   |
 | Where you go   | Edit (draft save) or share page (Publish)                                 | Stay on edit (Save); share page (Publish)                                      |
 | Who can see it | Only you until Publish; recruiters after Publish                          | Unchanged on Save; recruiters after Publish                                    |
 
-Form Publish on create/edit drafts ships as part of `F41-127` (in-form Preview is look-only). Incomplete draft saves and the publish completeness gate are `F40-124` (shipped).
+Form Publish / look-only Preview on create/edit drafts: `F41-127` (shipped). Incomplete draft saves and the publish completeness gate: `F40-124` (shipped).
