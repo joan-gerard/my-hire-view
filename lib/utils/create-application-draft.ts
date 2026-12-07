@@ -317,6 +317,8 @@ export function isCreateApplicationDraftBlank(
   draft: CreateApplicationDraftInput,
   includeBaseline?: CreateApplicationDraftInclude,
 ): boolean {
+  // Ignore use_original_cv_filename: the form default is off, but older drafts
+  // defaulted it on. That alone must not keep a profile-only leftover.
   const noCoreProgress =
     !draft.company.trim() &&
     !draft.role.trim() &&
@@ -324,8 +326,7 @@ export function isCreateApplicationDraftBlank(
     !draft.cvModeUserChosen &&
     !draft.showProfilePictureUserChosen &&
     !draft.slugManuallyEdited &&
-    draft.slugSegmentOrder === "company_role" &&
-    draft.use_original_cv_filename === false;
+    draft.slugSegmentOrder === "company_role";
 
   // Names/links values are ignored; only show/hide include deltas count.
   const noAboutYouProgress = includeMatchesDefault(draft, includeBaseline);

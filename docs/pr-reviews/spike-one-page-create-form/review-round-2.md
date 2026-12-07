@@ -172,13 +172,15 @@ Accept only http and https (and bare hosts that become https) when extracting a 
 ### V17 — An old empty draft can look like progress because of Original name
 
 **Severity:** Low. **Effort:** Small.
-**Status:** In Progress.
+**Status:** Done.
 
 The browser create draft treats “Original name” off as part of a blank draft. Older drafts defaulted that flag to on. An otherwise empty legacy draft then fails the blank check and gets restored, so leave confirm and restore can wake up for profile-only leftovers.
 
 If we leave it, some people see a restored empty create form or a leave prompt they did not earn.
 
 During load or blank detection, treat the old default as blank (or migrate it) so legacy empty drafts drop.
+
+**Fix:** Blank detection and leave-relevant changes ignore Original name. An otherwise empty legacy draft with that flag on is dropped instead of restored.
 
 ---
 

@@ -141,6 +141,16 @@ describe("leaveRelevantDraftSnapshot", () => {
       }),
     ).toBe(true);
   });
+
+  it("ignores Original name alone", () => {
+    const baseline = leaveRelevantDraftSnapshot(blank);
+    expect(
+      hasLeaveRelevantDraftChanges(baseline, {
+        ...blank,
+        use_original_cv_filename: true,
+      }),
+    ).toBe(false);
+  });
 });
 
 describe("isLeaveGuardHistoryState", () => {

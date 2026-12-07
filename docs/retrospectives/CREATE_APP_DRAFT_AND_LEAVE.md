@@ -61,7 +61,8 @@ Implementation sketch:
 
 - Persist/restore/clear: `lib/utils/create-application-draft.ts` (wired from `/admin/new` via `ApplicationForm`).
 - Blank detection for About-you show/hide uses the form’s starting Profile defaults (`includeBaseline`), not “on if the box has text,” so Hidden-with-value alone is not progress.
-- What counts as “progress” for the prompt: leave-relevant snapshot helpers in `lib/utils/leave-confirm.ts` (ignores auto slug / automatic CV defaults alone).
+- **Original name** alone is not progress (older drafts defaulted it on; blank + leave ignore that flag so profile-only leftovers drop).
+- What counts as “progress” for the prompt: leave-relevant snapshot helpers in `lib/utils/leave-confirm.ts` (ignores auto slug / automatic CV defaults / Original name alone).
 - Intercept Back + same-origin links, dialog, discard-on-confirm: `hooks/useLeaveConfirm.ts` (history sentinel so Back can be confirmed without immediately leaving).
 
 Related: **F15-049** (CV mode while the primary library loads) is orthogonal correctness on the same form; it does not change the leave/discard policy.

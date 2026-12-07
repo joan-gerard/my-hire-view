@@ -512,7 +512,7 @@ describe("isCreateApplicationDraftBlank", () => {
     ).toBe(true);
   });
 
-  it("keeps a draft when original CV filename is explicitly chosen", () => {
+  it("treats legacy Original name on as blank when nothing else changed", () => {
     expect(
       isCreateApplicationDraftBlank({
         company: "",
@@ -544,7 +544,7 @@ describe("isCreateApplicationDraftBlank", () => {
         selectedPrimaryId: null,
         use_original_cv_filename: true,
       }),
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it("keeps drafts with company", () => {
@@ -629,6 +629,45 @@ describe("load/save/clearCreateApplicationDraft", () => {
       },
       storage,
     );
+    expect(storage.getItem(key!)).toBeNull();
+
+    // Legacy empty drafts defaulted Original name on — still drop on load.
+    storage.setItem(
+      key!,
+      JSON.stringify({
+        v: 3,
+        savedAt: new Date().toISOString(),
+        company: "",
+        role: "",
+        slug: "",
+        video_url: "",
+        first_name: "",
+        last_name: "",
+        email: "",
+        phone: "",
+        location: "",
+        portfolio_url: "",
+        linkedin_url: "",
+        include: {
+          first_name: false,
+          last_name: false,
+          email: false,
+          phone: false,
+          location: false,
+          portfolio_url: false,
+          linkedin_url: false,
+        },
+        slugSegmentOrder: "company_role",
+        slugManuallyEdited: false,
+        showProfilePicture: true,
+        showProfilePictureUserChosen: false,
+        cvMode: "primary",
+        cvModeUserChosen: false,
+        selectedPrimaryId: null,
+        use_original_cv_filename: true,
+      }),
+    );
+    expect(loadCreateApplicationDraft(key!, storage)).toBeNull();
     expect(storage.getItem(key!)).toBeNull();
 
     saveCreateApplicationDraft(key!, sampleDraft(), storage);

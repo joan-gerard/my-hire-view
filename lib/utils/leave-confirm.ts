@@ -68,7 +68,8 @@ export function leaveRelevantDraftSnapshot(
       ? draft.showProfilePicture
       : null,
     showProfilePictureUserChosen: draft.showProfilePictureUserChosen,
-    use_original_cv_filename: draft.use_original_cv_filename,
+    // Original name alone is not leave-worthy (matches blank draft detection;
+    // legacy drafts defaulted this on without a real edit).
     cvModeUserChosen: draft.cvModeUserChosen,
     cvMode: draft.cvModeUserChosen ? draft.cvMode : null,
     selectedPrimaryId: draft.cvModeUserChosen
